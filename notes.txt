@@ -1,0 +1,27 @@
+input : path to pdf doc
+
+extract all text
+
+assign id to each word
+
+save to db
+
+db 
+
+tables
+	- author
+		id 
+		name 
+		dateCreated
+	- books
+		id
+		title
+	- authorBook
+		- BookID
+		- AuthorID
+	- tokens
+		- tokenId 
+		- tokVal
+		- tokValId
+		- bookId
+		- dateCreated
