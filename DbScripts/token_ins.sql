@@ -1,9 +1,10 @@
 CREATE DEFINER=`russ`@`%` PROCEDURE `token_ins`(
-	IN tokVal varchar(255),
-    IN tokId INT,
-    IN bookId INT
+	IN vocabId INT,
+	IN morphemeId INT,
+	IN bookId INT,
+    IN wO INT
 )
 BEGIN
-	insert into Token(tokVal, tokValId, bookId)
-    values(tokVal, tokId, bookId);
+	insert into Token(vocabId, morphemeId, bookId, wordOrder)
+    values(vocabId, morphemeId, bookId, wO);
 END

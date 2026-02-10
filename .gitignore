@@ -1,2 +1,5 @@
 pdfTokenizer/uv.lock
 pdfTokenizer/.python-version
+__pycache__/models.cpython-311.pyc
+__pycache__/textTokenizerDAL.cpython-311.pyc
+_pycache__
