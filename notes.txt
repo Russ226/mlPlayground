@@ -19,9 +19,17 @@ tables
 	- authorBook
 		- BookID
 		- AuthorID
+	- vocabulary
+		- id
+		- val
+	- bookVocabFrequency
+		- bookId
+		- vocabId
+		- count
 	- tokens
 		- tokenId 
 		- tokVal
-		- tokValId
+		- VocabId
+		- wordOrder
 		- bookId
 		- dateCreated

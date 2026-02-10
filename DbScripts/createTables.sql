@@ -24,12 +24,30 @@ CREATE TABLE IF NOT EXISTS AuthorBookLink(
 CREATE TABLE IF NOT EXISTS Token(
 	tokenId INT NOT NULL AUTO_INCREMENT,
 	tokVal VARCHAR(255) NOT NULL,
-	tokValId INT NOT NULL,
+	morphemeId INT NOT NULL,
 	bookId INT NOT NULL,
 	createdDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY(tokenId),
     INDEX (tokVal),
     INDEX (bookId),
-    foreign key (bookId) REFERENCES Book(bookId)
+    INDEX (morphemeId),
+    foreign key (bookId) REFERENCES Book(bookId),
+	foreign key (morphemeId) REFERENCES Morpheme(MorphemeId)
 );
+
+CREATE TABLE IF NOT EXISTS Morpheme(
+	MorphemeId INT NOT NULL unique,
+	value VARCHAR(2) NOT NULL unique,
+	PRIMARY KEY(MorphemeId),
+    INDEX (value)
+);
+
+/* not implemented 
+CREATE TABLE IF NOT EXISTS Vocabulary(
+	vocabularyId INT NOT NULL unique,
+	value VARCHAR(255) NOT NULL unique,
+	PRIMARY KEY(vocabularyId),
+    INDEX (value)
+);
+*/
 
