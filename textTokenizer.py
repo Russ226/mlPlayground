@@ -29,6 +29,81 @@ class textTokinzerDAL:
     def __init__(self, config):
         self.config = config
         
+    def insertAuthor(self, name):
+        if len(name) < 1:
+            return None
+        
+        proc = "author_ins"
+
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor() as cursor:
+                    cursor.callproc(proc, [name])
+                    results  = cursor.stored_results()
+                    conn.commit()
+                    for result in results:
+                        r = result.fetchall()
+                        return r[0][0]
+                    
+                
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        return None
+    
+    def insertBook(self, title):
+        if len(title) < 1:
+            return None
+        
+        proc = "book_ins"
+
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor() as cursor:
+                    cursor.callproc(proc, [title])
+                    results  = cursor.stored_results()
+                    conn.commit()
+                    for result in results:
+                        r = result.fetchall()
+                        return r[0][0]
+                    
+                
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        return None
+    
+    def insertBookAuthorLink(self, authorId, bookId):
+        if len(bookId) < 1 or len(authorId) < 1:
+            return None
+        
+        proc = "book_author_link_ins"
+
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor() as cursor:
+                    cursor.callproc(proc, [bookId, authorId])
+                    cursor.stored_results()
+                    conn.commit()
+                    return 1
+                
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        return None
+    
     def insertMorpheme(self, new_morpheme):
         if len(new_morpheme) != 2:
             return None
@@ -48,12 +123,12 @@ class textTokinzerDAL:
                 cursor.execute(get_morpheme, [new_morpheme])
                 results = cursor.fetchall()
 
+                cursor.close()
+                conn.close()
+
                 if len(results) > 0:
                     return Morpheme(results[0]["value"], results[0]["MorphemeId"])
                 
-                    
-                cursor.close()
-                conn.close()
         except mySQLError as err:
             if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
                 print("Something is wrong with your user name or password")
@@ -61,6 +136,8 @@ class textTokinzerDAL:
                 print("Database does not exist")
             else:
                 print(err)
+        
+        return None
     
 def extractWords(pathName, bookId):
     words = []
@@ -101,7 +178,9 @@ if __name__ == "__main__":
             config = json.load(f)
             
             dal = textTokinzerDAL(config)
-            print(dal.insertMorpheme("vc"))
+            print(dal.insertBook("tertedfdt"))
+            #print(dal.insertAuthor("tertedfdt"))
+            # print(dal.insertMorpheme("vc"))
     except Exception as e:
         print(e) 
         
