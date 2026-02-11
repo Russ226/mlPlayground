@@ -1,11 +1,7 @@
-import re, pymupdf, json
+import re, pymupdf, json, multiprocessing
 import models, textTokenizerDAL
 
-
-
-    
-
-    
+  
 def extractWords(pathName, bookId):
     words = []
     order = 0 
@@ -13,7 +9,7 @@ def extractWords(pathName, bookId):
         for page in doc:
             for word in page.get_text_words():
                 words.append(models.BookWordOrder(word[4], order, bookId))
-                order =+ 1
+                order += 1
      
     return words
 
@@ -58,19 +54,36 @@ def processBook(config, pathname, author, book):
             if dal.insertToken(bookid, morphemeId.id, wordid.id, word.order) is None:
                 print(f"failed to insert oken for {book} {word} {m}")
                 
+
+
             
 
 def main():
     config_path = "C:/Users/russ2/Desktop/config.json"
     
-    author_name = "Jason M. O\'Kane"
-    book_name = "A Gentle Introduction to ROS"
-    book_path = "d:/des_books/A Gentle Introduction to ROS.pdf"
+    author_name1 = "Jason M. O\'Kane"
+    book_name1 = "A Gentle Introduction to ROS"
+    book_path1 = "d:/des_books/A Gentle Introduction to ROS.pdf"
     
+    author_name2 = "Michael KerrisK"
+    book_name2 = "The Linux Programming inTerface"
+    book_path2 = "d:/des_books/The Linux Programming Interface.pdf"
+    
+    author_name3 = "TIM MCNAMARA"
+    book_name3 = "Rust in Action SYSTEMS PROGRAMMING CONCEPTS AND TECHNIQUES"
+    book_path3 = "d:/des_books/rust-in-action_samuel-mcnamara.pdf"
     try:
         with open(config_path) as f:
             config = json.load(f)
-            processBook(config, book_path, author_name, book_name)
+            args = [
+                (config, book_path1,author_name1, book_name1),
+                (config, book_path2,author_name2, book_name2),
+                (config, book_path3,author_name3, book_name3)
+            ]
+            with multiprocessing.Pool(processes=4) as p:
+                 p.starmap(processBook, args)
+       
+                
     except Exception as e:
         print(e) 
    
