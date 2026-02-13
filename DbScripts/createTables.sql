@@ -15,10 +15,12 @@ CREATE TABLE IF NOT EXISTS Book(
 );
 
 CREATE TABLE IF NOT EXISTS AuthorBookLink(
+	AuthorBookLinkId INT NOT NULL AUTO_INCREMENT,
 	authorId INT NOT NULL,
 	bookId INT NOT NULL,
-    PRIMARY KEY(bookId),
-    INDEX (authorId)
+    PRIMARY KEY(AuthorBookLinkId),
+    INDEX (authorId),
+    INDEX (bookId)
 );
 
 CREATE TABLE IF NOT EXISTS Token(
