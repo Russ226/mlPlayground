@@ -1,5 +1,5 @@
 import re, pymupdf, json, multiprocessing
-import models, textTokenizerDAL
+import models, textTokenizerDAL, cache
 
 #todo create a in memory cache for morphemes to reduce db calls
   
@@ -22,39 +22,48 @@ def wordToMorpheme(word):
 
 def processBook(config, pathname, authors, book):
     dal = textTokenizerDAL.TextTokenizerDAL(config)
+    MorphVocabcache = cache.Cache(textTokenizerDAL.CacheDAL(config))
     
-    bookid = dal.insertBook(book)
+    bookid = None
+    if isinstance(book, str):
+        bookid = dal.insertBook(book)
+        
+    bookid = book
     
     if bookid is None:
         return "Failed to insert book"
     
     for author in authors:
-        authorid = dal.insertAuthor(author)
-    
+        authorid = None
+        if isinstance(author, str):
+            authorid = dal.insertAuthor(author)
+
+        authorid = author
         if authorid is None:
             return "Failed to insert author"
         
-        if dal.insertBookAuthorLink(authorid, bookid) is None:
-            return "Failed to link book to author"
+        if isinstance(book, str) and  isinstance(author, str):
+            if dal.insertBookAuthorLink(authorid, bookid) is None:
+                return "Failed to link book to author"
         
     words = extractWords(pathname, bookid)
     
     for word in words:
-        wordid = dal.insertVocabulary(word.word)
+        wordid = MorphVocabcache.getVocabId(word.word)
         
         if wordid is None:
             print(f"Failed to process {book} and {word}")
             
         morphemes = wordToMorpheme(word.word)
         for m in morphemes:
-            morphemeId = dal.insertMorpheme(m)
+            morphemeId = MorphVocabcache.getMorphemeId(m)
             
             if morphemeId is None:
                 print(f"failed to insert morpheme for book {book}, {word}, {m}")
                 break
             
-            if dal.insertToken(bookid, morphemeId.id, wordid.id, word.order) is None:
-                print(f"failed to insert oken for {book} {word} {m}")
+            if dal.insertToken(bookid, morphemeId, wordid, word.order) is None:
+                print(f"failed to insert oken for {book} {word} with id {wordid} {m} with id {morphemeId}")
                 
 
 
@@ -69,11 +78,11 @@ def main():
     
     author_name2 = "Aleksei I. Miller"
     book_name2 = "The Ukrainian Question The Russian Empire and Nationalism in the Nineteenth"
-    book_path2 = "d:/des_books/Aleksei I. Miller - The Ukrainian Question The Russian Empire and Nationalism in the Nineteenth.pdf"
+    book_path2 = "d:/Books/Aleksei I. Miller - The Ukrainian Question The Russian Empire and Nationalism in the Nineteenth.pdf"
     
     author_name3 = "Richard White"
     book_name3 = "The Republic for Which It Stands_ The United States during Reconstruction and the Gilded Age, 1865-1896"
-    book_path3 = "d:/des_books/Richard White - The Republic for Which It Stands_ The United States during Reconstruction and the Gilded Age, 1865-1896.pdf"
+    book_path3 = "d:/Books/Richard White - The Republic for Which It Stands_ The United States during Reconstruction and the Gilded Age, 1865-1896.pdf"
     
     author_name41 = "Anant Agrwal"
     author_name42 = "Jeffrey H. Lang"
@@ -83,12 +92,12 @@ def main():
         with open(config_path) as f:
             config = json.load(f)
             args = [
-                (config, book_path1,[author_name1], book_name1),
-                (config, book_path2,[author_name2], book_name2),
-                (config, book_path3,[author_name3], book_name3),
-                (config, book_path4, [author_name41, author_name42], book_name4)
+                # (config, book_path1,[author_name1], book_name1),
+                (config, book_path2, [4], 2),
+                (config, book_path3, [1], 1)
+                # (config, book_path4, [author_name41, author_name42], book_name4)
             ]
-            with multiprocessing.Pool(processes=4) as p:
+            with multiprocessing.Pool(processes=2) as p:
                  p.starmap(processBook, args)
        
                 
@@ -99,4 +108,13 @@ def main():
 
 
 if __name__ == "__main__":
-   main()
+    config_path = "C:/Users/russ2/Desktop/config.json"
+    # with open(config_path) as f:
+    #     config = json.load(f)
+    #     dal = textTokenizerDAL.CacheDAL(config)
+    #     cache = cache.Cache(dal)
+    #     print(cache.getMorphemeId("fo"))
+    
+    main()
+    
+    
