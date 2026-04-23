@@ -31,6 +31,12 @@ FROM information_schema.TABLES
 WHERE table_schema = "TextTokenizer";
 
 
+	select 
+        vocabId
+	from Token
+    where bookId = 2
+    group by vocabId;
+
 select 
 	count(*) as wordCount
 from (
