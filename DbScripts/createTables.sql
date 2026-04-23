@@ -53,4 +53,16 @@ CREATE TABLE IF NOT EXISTS Vocabulary(
     INDEX (value)
 );
 
+Create TABLE IF NOT EXISTS VocabBookFrequency(
+	frequencyId INT NOT NULL AUTO_INCREMENT,
+    vocabId INT NOT NULL,
+    bookId INT NOT NULL,
+    count INT default 0, 
+	PRIMARY KEY(frequencyId),
+    INDEX (bookId),
+    INDEX (vocabId),
+    foreign key (bookId) REFERENCES Book(bookId),
+    foreign key (vocabId) REFERENCES Vocabulary(vocabularyId)
+);
+
 

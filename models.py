@@ -14,6 +14,15 @@ class Token:
     def __repr__(self):
         return f"Token('{self.token}', {self.id})"
 
+class DbToken:
+    def __init__(self, tokenId, wordOrder, vocabId, morphemeId, bookId):
+        self.tokenId = tokenId
+        self.wordOrder = wordOrder
+        self.vocabId = vocabId
+        self.morphemeId = morphemeId
+        self.bookId = bookId
+    def __repr__(self):
+        return f"DbToken('{self.tokenId}', {self.wordOrder}, {self.vocabId}, {self.morphemeId}, {self.bookId})"
 class Vocabulary:
     def __init__(self, word, id):
         self.word = word

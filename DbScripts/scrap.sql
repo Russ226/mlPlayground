@@ -9,7 +9,7 @@ select *from Author;
 select * from Morpheme;
 Select * from Morpheme where MorphemeId = 3372980;
 Select * from Morpheme where value = "fo";
-SELECT vocabularyId, value from Vocabulary where value  = "UKRAINIAN" order by vocabularyId;
+SELECT vocabularyId, value from Vocabulary where value  = "resistor" order by vocabularyId;
 
 SELECT table_schema "TextTokenizer",
         ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) "DB Size in MB"
@@ -17,12 +17,32 @@ FROM information_schema.tables
 GROUP BY table_schema;
 select *from Book where bookid in (select bookid from Token where bookId > 1 group by bookid);
 
+select count(*), max(vocabularyId) from Vocabulary;
 
+insert into Vocabulary(vocabularyId, value)
+values(99999999, '<EOF>');
 
+select * from Vocabulary where vocabularyId = 99999999;
+ select * from Token limit  100;
 SELECT 
     table_name AS `Table`, 
     round(((data_length + index_length) / 1024 / 1024), 2) `Size in MB` 
 FROM information_schema.TABLES 
 WHERE table_schema = "TextTokenizer";
 
-delete from Token where bookId in (1,2)
+
+select 
+	count(*) as wordCount
+from (
+	select wordOrder, vocabId, bookId FROM Token where bookId = 4 and vocabId = 4454042 group by wordOrder, vocabId, bookId
+) as bookVocabOrder;
+
+
+select 
+	count(*) as wordCount
+from (
+	select wordOrder, vocabId, bookId FROM Token group by wordOrder, vocabId, bookId
+) as bookVocabOrder where bookId = 4 and vocabId = 13506201 ;
+
+
+

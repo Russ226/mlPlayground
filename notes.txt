@@ -8,6 +8,8 @@ save to db
 
 db 
 
+end of document id = 99999999
+
 tables
 	- author
 		id 

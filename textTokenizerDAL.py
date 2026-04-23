@@ -171,6 +171,77 @@ class TextTokenizerDAL:
         
         return None
     
+    def getVocabByID(self, vocabId):
+        proc =  "vocab_by_id_sel"
+        ret_item = []
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor(dictionary=True) as cursor:
+                    cursor.callproc(proc, [vocabId])
+                    for result in cursor.stored_results():
+                        records = result.fetchall()
+                        for row in records:
+                           ret_item.append(models.Vocabulary(row["value"], row["vocabularyId"]))
+            
+            return ret_item
+
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        
+        return None
+
+    def getAllVocabBook(self, vocabId):
+        proc =  "vocab_id_by_book_sel"
+        ret_item = []
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor(dictionary=True) as cursor:
+                    cursor.callproc(proc, [vocabId])
+                    for result in cursor.stored_results():
+                        records = result.fetchall()
+                        for row in records:
+                           ret_item.append(row["vocabId"])
+            
+            return ret_item
+
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        
+        return None
+    
+    def getTokensByBook(self, bookid):
+        proc = "all_tokens_by_book_sel"
+        ret_item = []
+        try:
+            with connection.MySQLConnection(**self.config) as conn:
+                with conn.cursor(dictionary=True) as cursor:
+                    cursor.callproc(proc, [bookid])
+                    for result in cursor.stored_results():
+                        records = result.fetchall()
+                        for row in records:
+                           ret_item.append(models.DbToken(row["tokenId"], row["wordOrder"], row["vocabId"], row["morphemeId"], row["bookId"]))
+            
+            return ret_item
+
+        except mySQLError as err:
+            if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+                print("Something is wrong with your user name or password")
+            elif err.errno == errorcode.ER_BAD_DB_ERROR:
+                print("Database does not exist")
+            else:
+                print(err)
+        
+        return None
     
     
     
