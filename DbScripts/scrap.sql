@@ -18,11 +18,11 @@ GROUP BY table_schema;
 select *from Book where bookid in (select bookid from Token where bookId > 1 group by bookid);
 
 select count(*), max(vocabularyId) from Vocabulary;
-
+delete from Vocabulary where vocabularyId =  99999999;
 insert into Vocabulary(vocabularyId, value)
-values(99999999, '<EOF>');
+values(16581376, '<EOF>');
 
-select * from Vocabulary where vocabularyId = 99999999;
+select * from Vocabulary where value = 'Hello;
  select * from Token limit  100;
 SELECT 
     table_name AS `Table`, 
