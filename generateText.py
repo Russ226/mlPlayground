@@ -1,6 +1,7 @@
 import models
 import json
 import torch
+import tiktoken
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from textTokenizerDAL import TextTokenizerDAL, CacheDAL
@@ -17,7 +18,8 @@ EOF = 16581376
 emb_dim = 256
 context_length = 128
 bookIds = [1,2,3,4]
-
+tokenizer = tiktoken.get_encoding("gpt2")
+EOT = "<|endoftext|>"
 #shit
 remappedTokensIds = {}
 DbTokenIdLookup = {}
@@ -149,16 +151,21 @@ def encodeStream(s):
         
     return ret_item
 
+def encodeStreamTiktoken(s):
+    return tokenizer.encode(s, allowed_special={EOT})
+
 #fucked up on the token ids so I'm remap in the clean stage
 
 def getBookToken(bookid):
-    book_tokens = dal.getAllVocabBook(bookid)
+    book_tokens = dal.getAllWordBook(bookid)
+    ret_item = []
     if book_tokens is not None:
-        remapped_tokens = []
         for b in book_tokens:
-            remapped_tokens.append(DbTokenIdLookup[b])
-        remapped_tokens.append(DbTokenIdLookup[EOF])
-        return remapped_tokens
+            encoded = tokenizer.encode(b)
+            ret_item = ret_item + encoded
+        encoded = tokenizer.encode(EOT, allowed_special={EOT})
+        ret_item = ret_item + encoded
+        return ret_item
     return []
 
 def createCorpus():
@@ -289,11 +296,10 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
 
 def main():
     
-    remapVocabIds()
     corpus = createCorpus()
 
     GPT_CONFIG_124M = {
-        "vocab_size": len(set(corpus)), 
+        "vocab_size": tokenizer.n_vocab, 
         "context_length": 1024, 
         "emb_dim": 768, 
         "n_heads": 12, 
@@ -305,12 +311,27 @@ def main():
     # embedder = InputEmbedding(GPT_CONFIG_124M["vocab_size"], GPT_CONFIG_124M["vocab_size"], context_length)
     
     model = GPTModel(GPT_CONFIG_124M)
-    start_context = "Hello I am"
+    start_context = "is it gay to"
     for input_ids, target_ids in dl:
         logits = model(input_ids)
         print("input_ids shape:", input_ids.shape)
         print("logits shape:", logits.shape)
         print(logits)
+        encoded = tokenizer.encode(start_context)
+        print("encoded:", encoded)
+        encoded_tensor = torch.tensor(encoded).unsqueeze(0)
+        print("encoded_tensor.shape:", encoded_tensor.shape)
+        model.eval()
+        out = generate_text_simple(
+        model=model,
+        idx=encoded_tensor,
+        max_new_tokens=6,
+        context_size=GPT_CONFIG_124M["context_length"]
+        )
+        print("Output:", out)
+        print("Output length:", len(out[0]))
+        decoded_text = tokenizer.decode(out.squeeze(0).tolist())
+        print(decoded_text)
         break
     
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ delete from Vocabulary where vocabularyId =  99999999;
 insert into Vocabulary(vocabularyId, value)
 values(16581376, '<EOF>');
 
-select * from Vocabulary where value = 'Hello;
+select * from Vocabulary where value = 'Hello,';
  select * from Token limit  100;
 SELECT 
     table_name AS `Table`, 
@@ -49,6 +49,15 @@ select
 from (
 	select wordOrder, vocabId, bookId FROM Token group by wordOrder, vocabId, bookId
 ) as bookVocabOrder where bookId = 4 and vocabId = 13506201 ;
+
+
+	select
+		t.vocabId,
+		v.value
+	from Token t
+    join Vocabulary v ON v.vocabularyId = t.vocabId
+    where t.bookId = 1
+    group by v.value, t.vocabId;
 
 
 
