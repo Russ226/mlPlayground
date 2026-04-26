@@ -2,6 +2,7 @@ import models
 import json
 import torch
 import tiktoken
+import time
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from textTokenizerDAL import TextTokenizerDAL, CacheDAL
@@ -108,7 +109,105 @@ class MultiHeadAttention(nn.Module):
         context_vec = self.out_proj(context_vec) # optional projection
 
         return context_vec
-    
+
+class MultiHeadLatentAttention(nn.Module):
+    def __init__(self, d_in, d_out, dropout, num_heads,
+                 qkv_bias=False, latent_dim=None):
+        super().__init__()
+        assert d_out % num_heads == 0, "d_out must be divisible by num_heads"
+
+        self.d_out = d_out
+        self.num_heads = num_heads
+        self.head_dim = d_out // num_heads
+        self.latent_dim = latent_dim if latent_dim is not None else max(16, d_out // 8)
+
+        # Projections
+        self.W_query = nn.Linear(d_in, d_out, bias=qkv_bias)              # per-head Q
+        self.W_DKV = nn.Linear(d_in, self.latent_dim, bias=qkv_bias)    # down to latent C
+        self.W_UK = nn.Linear(self.latent_dim, d_out, bias=qkv_bias)   # latent -> per-head K
+        self.W_UV = nn.Linear(self.latent_dim, d_out, bias=qkv_bias)   # latent -> per-head V
+
+        self.out_proj = nn.Linear(d_out, d_out)
+        self.dropout = nn.Dropout(dropout)
+
+        ####################################################
+        # Latent-KV cache
+        self.register_buffer("cache_c_kv", None, persistent=False)
+        self.ptr_current_pos = 0
+        ####################################################
+
+    def reset_cache(self):
+        self.cache_c_kv = None
+        self.ptr_current_pos = 0
+
+    @staticmethod
+    def _reshape_to_heads(x, num_heads, head_dim):
+        # (b, T, d_out) -> (b, num_heads, T, head_dim)
+        bsz, num_tokens, _ = x.shape
+        return x.view(bsz, num_tokens, num_heads, head_dim).transpose(1, 2).contiguous()
+
+    def forward(self, x, use_cache=False):
+        b, num_tokens, _ = x.shape
+        num_heads = self.num_heads
+        head_dim = self.head_dim
+
+        # 1) Project to queries (per-token, per-head) and new latent chunk
+        queries_all = self.W_query(x)  # (b, T, d_out)
+        latent_new = self.W_DKV(x)  # (b, T, latent_dim)
+
+        # 2) Update latent cache and choose latent sequence to up-project
+        if use_cache:
+            if self.cache_c_kv is None:
+                latent_total = latent_new
+            else:
+                latent_total = torch.cat([self.cache_c_kv, latent_new], dim=1)
+            self.cache_c_kv = latent_total
+        else:
+            latent_total = latent_new
+
+        # 3) Up-project latent to per-head keys/values (then split into heads)
+        keys_all = self.W_UK(latent_total)   # (b, T_k_total, d_out)
+        values_all = self.W_UV(latent_total)   # (b, T_k_total, d_out)
+
+        # 4) Reshape to heads
+        queries = self._reshape_to_heads(queries_all, num_heads, head_dim)
+        keys = self._reshape_to_heads(keys_all, num_heads, head_dim)
+        values = self._reshape_to_heads(values_all, num_heads, head_dim)
+
+        # 5) Scaled dot-product attention with causal mask
+        attn_scores = torch.matmul(queries, keys.transpose(-2, -1))
+
+        num_tokens_Q = queries.shape[-2]
+        num_tokens_K = keys.shape[-2]
+        device = queries.device
+        if use_cache:
+            q_positions = torch.arange(
+                self.ptr_current_pos,
+                self.ptr_current_pos + num_tokens_Q,
+                device=device,
+                dtype=torch.long,
+            )
+            self.ptr_current_pos += num_tokens_Q
+        else:
+            q_positions = torch.arange(num_tokens_Q, device=device, dtype=torch.long)
+            self.ptr_current_pos = 0
+        k_positions = torch.arange(num_tokens_K, device=device, dtype=torch.long)
+        mask_bool = q_positions.unsqueeze(-1) < k_positions.unsqueeze(0)
+
+        # Use the mask to fill attention scores
+        attn_scores.masked_fill_(mask_bool, -torch.inf)
+
+        attn_weights = torch.softmax(attn_scores / keys.shape[-1]**0.5, dim=-1)
+        attn_weights = self.dropout(attn_weights)
+
+        # Shape: (b, num_tokens, num_heads, head_dim)
+        context_vec = (attn_weights @ values).transpose(1, 2)
+
+        # Combine heads, where self.d_out = self.num_heads * self.head_dim
+        context_vec = context_vec.contiguous().view(b, num_tokens, self.d_out)
+        context_vec = self.out_proj(context_vec)  # optional projection
+
+        return context_vec
     
 def create_dataloader_v1(input_ids, batch_size = 4, max_length = 256, stride = 128, shuffle = True, drop_last = True):
     dataset = GptDatasetV1(input_ids, max_length, stride)
@@ -215,13 +314,13 @@ class FeedForward(nn.Module):
 class TransformerBlock(nn.Module):
     def __init__(self, cfg):
         super().__init__()
-        self.att = MultiHeadAttention(
+        self.att = MultiHeadLatentAttention(
             d_in=cfg["emb_dim"],
             d_out=cfg["emb_dim"],
-            context_length=cfg["context_length"],
             num_heads=cfg["n_heads"],
             dropout=cfg["drop_rate"],
-            qkv_bias=cfg["qkv_bias"])
+            qkv_bias=cfg["qkv_bias"],
+            latent_dim=cfg["latent_dim"])
         self.ff = FeedForward(cfg)
         self.norm1 = LayerNorm(cfg["emb_dim"])
         self.norm2 = LayerNorm(cfg["emb_dim"])
@@ -258,16 +357,28 @@ class GPTModel(nn.Module):
         self.final_norm = LayerNorm(cfg["emb_dim"])
         self.out_head = nn.Linear(cfg["emb_dim"], cfg["vocab_size"], bias=False)
 
-    def forward(self, in_idx):
+    def forward(self, in_idx, use_cache=False):
         batch_size, seq_len = in_idx.shape
         tok_embeds = self.tok_emb(in_idx)
-        pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))
+        if use_cache:
+            pos_ids = torch.arange(self.current_pos, self.current_pos + seq_len, device=in_idx.device, dtype=torch.long)
+            self.current_pos += seq_len
+        else:
+            pos_ids = torch.arange(0, seq_len, device=in_idx.device, dtype=torch.long)
+        pos_embeds = self.pos_emb(pos_ids).unsqueeze(0)
         x = tok_embeds + pos_embeds  # Shape [batch_size, num_tokens, emb_size]
         x = self.drop_emb(x)
-        x = self.trf_blocks(x)
+        # x = self.trf_blocks(x)
+        for blk in self.trf_blocks:
+            x = blk(x)
         x = self.final_norm(x)
         logits = self.out_head(x)
         return logits
+    
+    def reset_kv_cache(self):
+        for blk in self.trf_blocks:
+            blk.att.reset_cache()
+        self.current_pos = 0
 
 def generate_text_simple(model, idx, max_new_tokens, context_size):
     # idx is (B, T) array of indices in the current context
@@ -294,44 +405,97 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
 
     return idx
 
+def generate_text_simple_cached(model, idx, max_new_tokens,
+                                context_size=None, use_cache=True):
+    model.eval()
+    ctx_len = context_size or model.pos_emb.num_embeddings
+
+    with torch.no_grad():
+        if use_cache:
+            # Init cache with full prompt
+            model.reset_kv_cache()
+            logits = model(idx[:, -ctx_len:], use_cache=True)
+
+            for _ in range(max_new_tokens):
+                # a) pick the token with the highest log-probability (greedy sampling)
+                next_idx = logits[:, -1].argmax(dim=-1, keepdim=True)
+                # b) append it to the running sequence
+                idx = torch.cat([idx, next_idx], dim=1)
+                # c) feed model only the new token
+                logits = model(next_idx, use_cache=True)
+        else:
+            for _ in range(max_new_tokens):
+                logits = model(idx[:, -ctx_len:], use_cache=False)
+                next_idx = logits[:, -1].argmax(dim=-1, keepdim=True)
+                idx = torch.cat([idx, next_idx], dim=1)
+
+    return idx
+
 def main():
     
     corpus = createCorpus()
 
+    
+    
     GPT_CONFIG_124M = {
         "vocab_size": tokenizer.n_vocab, 
         "context_length": 1024, 
         "emb_dim": 768, 
         "n_heads": 12, 
         "n_layers": 12, 
-        "drop_rate": 0.1, 
-        "qkv_bias": False 
+        "drop_rate": 0.0, 
+        "qkv_bias": False,
+        "latent_dim": 64 
     }
     dl = create_dataloader_v1(corpus)
     # embedder = InputEmbedding(GPT_CONFIG_124M["vocab_size"], GPT_CONFIG_124M["vocab_size"], context_length)
     
-    model = GPTModel(GPT_CONFIG_124M)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = GPTModel(GPT_CONFIG_124M).to(device, dtype=torch.float32)
+    model.eval()
     start_context = "is it gay to"
     for input_ids, target_ids in dl:
-        logits = model(input_ids)
-        print("input_ids shape:", input_ids.shape)
-        print("logits shape:", logits.shape)
-        print(logits)
+        input_ids = input_ids.to(device)
+        target_ids = target_ids.to(device)
+
+        _ = model(input_ids)
         encoded = tokenizer.encode(start_context)
-        print("encoded:", encoded)
-        encoded_tensor = torch.tensor(encoded).unsqueeze(0)
-        print("encoded_tensor.shape:", encoded_tensor.shape)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        model.to(device, dtype=torch.bfloat16)
         model.eval()
-        out = generate_text_simple(
-        model=model,
-        idx=encoded_tensor,
-        max_new_tokens=6,
-        context_size=GPT_CONFIG_124M["context_length"]
+        encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
+        print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+        print("\nInput text:", start_context)
+        print("Encoded input text:", encoded)
+        print("encoded_tensor.shape:", encoded_tensor.shape)
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        start = time.time()
+
+        token_ids = generate_text_simple_cached(
+            model=model,
+            idx=encoded_tensor,
+            max_new_tokens=12,
         )
-        print("Output:", out)
-        print("Output length:", len(out[0]))
-        decoded_text = tokenizer.decode(out.squeeze(0).tolist())
-        print(decoded_text)
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        total_time = time.time() - start
+
+        decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
+
+        print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+        print("\nOutput:", token_ids)
+        print("Output length:", len(token_ids[0]))
+        print("Output text:", decoded_text)
+
+        print(f"\nTime: {total_time:.2f} sec")
+        print(f"{int(len(token_ids[0])/total_time)} tokens/sec")
+        if torch.cuda.is_available():
+            max_mem_bytes = torch.cuda.max_memory_allocated()
+            max_mem_gb = max_mem_bytes / (1024 ** 3)
+            print(f"Max memory allocated: {max_mem_gb:.2f} GB")
         break
     
 if __name__ == "__main__":
