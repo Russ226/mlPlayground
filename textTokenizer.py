@@ -1,7 +1,6 @@
 import re, pymupdf, json, multiprocessing
 import models, textTokenizerDAL, cache
 
-#todo create a in memory cache for morphemes to reduce db calls
   
 def extractWords(pathName, bookId):
     words = []

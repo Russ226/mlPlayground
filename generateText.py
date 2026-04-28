@@ -320,27 +320,25 @@ class TransformerBlock(nn.Module):
             num_heads=cfg["n_heads"],
             dropout=cfg["drop_rate"],
             qkv_bias=cfg["qkv_bias"],
-            latent_dim=cfg["latent_dim"])
+            latent_dim=cfg["latent_dim"]
+        )
         self.ff = FeedForward(cfg)
         self.norm1 = LayerNorm(cfg["emb_dim"])
         self.norm2 = LayerNorm(cfg["emb_dim"])
         self.drop_shortcut = nn.Dropout(cfg["drop_rate"])
 
-    def forward(self, x):
-        # Shortcut connection for attention block
+    def forward(self, x, use_cache=False):
         shortcut = x
         x = self.norm1(x)
-        x = self.att(x)   # Shape [batch_size, num_tokens, emb_size]
+        x = self.att(x, use_cache=use_cache)
         x = self.drop_shortcut(x)
-        x = x + shortcut  # Add the original input back
+        x = x + shortcut
 
-        # Shortcut connection for feed-forward block
         shortcut = x
         x = self.norm2(x)
         x = self.ff(x)
         x = self.drop_shortcut(x)
-        x = x + shortcut  # Add the original input back
-
+        x = x + shortcut
         return x
 
 
@@ -350,36 +348,34 @@ class GPTModel(nn.Module):
         self.tok_emb = nn.Embedding(cfg["vocab_size"], cfg["emb_dim"])
         self.pos_emb = nn.Embedding(cfg["context_length"], cfg["emb_dim"])
         self.drop_emb = nn.Dropout(cfg["drop_rate"])
-
-        self.trf_blocks = nn.Sequential(
-            *[TransformerBlock(cfg) for _ in range(cfg["n_layers"])])
-
+        self.trf_blocks = nn.Sequential(*[TransformerBlock(cfg) for _ in range(cfg["n_layers"])])
         self.final_norm = LayerNorm(cfg["emb_dim"])
         self.out_head = nn.Linear(cfg["emb_dim"], cfg["vocab_size"], bias=False)
+        self.current_pos = 0
 
     def forward(self, in_idx, use_cache=False):
         batch_size, seq_len = in_idx.shape
         tok_embeds = self.tok_emb(in_idx)
+
         if use_cache:
-            pos_ids = torch.arange(self.current_pos, self.current_pos + seq_len, device=in_idx.device, dtype=torch.long)
+            pos_ids = torch.arange(self.current_pos, self.current_pos + seq_len, device=in_idx.device)
             self.current_pos += seq_len
         else:
-            pos_ids = torch.arange(0, seq_len, device=in_idx.device, dtype=torch.long)
+            pos_ids = torch.arange(0, seq_len, device=in_idx.device)
+
         pos_embeds = self.pos_emb(pos_ids).unsqueeze(0)
-        x = tok_embeds + pos_embeds  # Shape [batch_size, num_tokens, emb_size]
-        x = self.drop_emb(x)
-        # x = self.trf_blocks(x)
+        x = self.drop_emb(tok_embeds + pos_embeds)
+
         for blk in self.trf_blocks:
-            x = blk(x)
+            x = blk(x, use_cache=use_cache)
+
         x = self.final_norm(x)
         logits = self.out_head(x)
         return logits
-    
     def reset_kv_cache(self):
         for blk in self.trf_blocks:
             blk.att.reset_cache()
         self.current_pos = 0
-
 def generate_text_simple(model, idx, max_new_tokens, context_size):
     # idx is (B, T) array of indices in the current context
     for _ in range(max_new_tokens):
@@ -431,6 +427,66 @@ def generate_text_simple_cached(model, idx, max_new_tokens,
 
     return idx
 
+def calc_loss_batch(input_batch, target_batch, model, device):
+    input_batch = input_batch.to(device)
+    target_batch = target_batch.to(device)
+    if torch.cuda.is_available():
+        print("before forward:", torch.cuda.memory_allocated() / 1024**3)
+    logits = model(input_batch)  # (B, T, vocab_size)
+    if torch.cuda.is_available():
+        print("after forward:", torch.cuda.memory_allocated() / 1024**3)
+    B, T, V = logits.shape
+
+    loss = nn.functional.cross_entropy(
+        logits.view(B * T, V),
+        target_batch.view(B * T)
+    )
+    return loss
+
+def train_model_simple(model, train_loader, optimizer, device, num_epochs, checkpoint_path):
+    model.train()
+    global_step = 0
+
+    for epoch in range(num_epochs):
+        total_loss = 0.0
+
+        for input_batch, target_batch in train_loader:
+            optimizer.zero_grad()
+
+            loss = calc_loss_batch(input_batch, target_batch, model, device)
+            loss.backward()
+
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            optimizer.step()
+
+            total_loss += loss.item()
+            global_step += 1
+
+            if global_step % 50 == 0:
+                print(f"epoch={epoch+1} step={global_step} loss={loss.item():.4f}")
+
+        avg_loss = total_loss / len(train_loader)
+        print(f"Epoch {epoch+1}: avg_loss={avg_loss:.4f}")
+
+        torch.save({
+            "epoch": epoch + 1,
+            "global_step": global_step,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+        }, checkpoint_path)
+
+        print(f"Saved checkpoint to {checkpoint_path}")
+        
+    
+def load_checkpoint(model, optimizer, checkpoint_path, device):
+    checkpoint = torch.load(checkpoint_path, map_location=device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    start_epoch = checkpoint["epoch"]
+    global_step = checkpoint["global_step"]
+    return model, optimizer, start_epoch, global_step    
+    
+#C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1
 def main():
     
     corpus = createCorpus()
@@ -438,65 +494,85 @@ def main():
     
     
     GPT_CONFIG_124M = {
-        "vocab_size": tokenizer.n_vocab, 
-        "context_length": 1024, 
-        "emb_dim": 768, 
-        "n_heads": 12, 
-        "n_layers": 12, 
-        "drop_rate": 0.0, 
-        "qkv_bias": False,
-        "latent_dim": 64 
-    }
-    dl = create_dataloader_v1(corpus)
+    "vocab_size": tokenizer.n_vocab,
+    "context_length": 128,
+    "emb_dim": 256,
+    "n_heads": 4,
+    "n_layers": 4,
+    "drop_rate": 0.1,
+    "qkv_bias": False,
+    "latent_dim": 64,
+}
+
+    dl = create_dataloader_v1(
+        input_ids=corpus,
+        batch_size=1,
+        max_length=GPT_CONFIG_124M["context_length"],
+        stride=64,
+        shuffle=True,
+        drop_last=True,
+    )
     # embedder = InputEmbedding(GPT_CONFIG_124M["vocab_size"], GPT_CONFIG_124M["vocab_size"], context_length)
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     model = GPTModel(GPT_CONFIG_124M).to(device, dtype=torch.float32)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+    # train_model_simple(
+    #     model=model,
+    #     train_loader=dl,
+    #     optimizer=optimizer,
+    #     device=device,
+    #     num_epochs=5,
+    #     checkpoint_path="C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint.pt",
+    # )
+    
+    # model, optimizer, start_epoch, global_step = load_checkpoint(
+    #     model=model,
+    #     optimizer=optimizer,
+    #     checkpoint_path="C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint.pt",
+    #     device=device
+    # )
     model.eval()
     start_context = "is it gay to"
-    for input_ids, target_ids in dl:
-        input_ids = input_ids.to(device)
-        target_ids = target_ids.to(device)
+    
+    encoded = tokenizer.encode(start_context)
+    encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
 
-        _ = model(input_ids)
-        encoded = tokenizer.encode(start_context)
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model.to(device, dtype=torch.bfloat16)
-        model.eval()
-        encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
-        print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
-        print("\nInput text:", start_context)
-        print("Encoded input text:", encoded)
-        print("encoded_tensor.shape:", encoded_tensor.shape)
+    print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+    print("\nInput text:", start_context)
+    print("Encoded input text:", encoded)
+    print("encoded_tensor.shape:", encoded_tensor.shape)
 
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-        start = time.time()
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    start = time.time()
 
-        token_ids = generate_text_simple_cached(
-            model=model,
-            idx=encoded_tensor,
-            max_new_tokens=12,
-        )
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-        total_time = time.time() - start
+    token_ids = generate_text_simple_cached(
+        model=model,
+        idx=encoded_tensor,
+        max_new_tokens=12,
+    )
 
-        decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    total_time = time.time() - start
 
-        print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
-        print("\nOutput:", token_ids)
-        print("Output length:", len(token_ids[0]))
-        print("Output text:", decoded_text)
+    decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
 
-        print(f"\nTime: {total_time:.2f} sec")
-        print(f"{int(len(token_ids[0])/total_time)} tokens/sec")
-        if torch.cuda.is_available():
-            max_mem_bytes = torch.cuda.max_memory_allocated()
-            max_mem_gb = max_mem_bytes / (1024 ** 3)
-            print(f"Max memory allocated: {max_mem_gb:.2f} GB")
-        break
+    print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+    print("\nOutput:", token_ids)
+    print("Output length:", len(token_ids[0]))
+    print("Output text:", decoded_text)
+    print(f"\nTime: {total_time:.2f} sec")
+
+    if total_time > 0:
+        print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
+
+    if torch.cuda.is_available():
+        max_mem_bytes = torch.cuda.max_memory_allocated()
+        max_mem_gb = max_mem_bytes / (1024 ** 3)
+        print(f"Max memory allocated: {max_mem_gb:.2f} GB")
     
 if __name__ == "__main__":
     main()
