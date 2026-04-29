@@ -1,6 +1,9 @@
 pdfTokenizer/uv.lock
+pdfTokenizer/training/*
 pdfTokenizer/.python-version
 __pycache__/models.cpython-311.pyc
 __pycache__/textTokenizerDAL.cpython-311.pyc
 _pycache__/*
 __pycache__/cache.cpython-311.pyc
+training/attempt1/gpt_checkpoint_best.pt
+training/attempt1/gpt_checkpoint.pt
