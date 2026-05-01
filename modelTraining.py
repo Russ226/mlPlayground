@@ -266,12 +266,10 @@ def evaluate_model(model, val_loader, device):
     return total_loss / len(val_loader)
 
 
-def train_model_simple(model, train_loader, val_loader, optimizer, device, num_epochs, checkpoint_path):
+def train_model_simple(model, train_loader, val_loader, optimizer, device, num_epochs, checkpoint_path, start_epoch=0, global_step=0, best_val_loss=float("inf")):
     model.train()
-    global_step = 0
-    best_val_loss = float("inf")
 
-    for epoch in range(num_epochs):
+    for epoch in range(start_epoch, start_epoch + num_epochs):
         total_loss = 0.0
 
         for input_batch, target_batch in train_loader:
@@ -319,8 +317,9 @@ def train_model_simple(model, train_loader, val_loader, optimizer, device, num_e
 
         if val_loss < best_val_loss:
             best_val_loss = val_loss
-            torch.save(checkpoint, checkpoint_path.replace(".pt", "_best.pt"))
-            print(f"Saved new best checkpoint to {checkpoint_path.replace('.pt', '_best.pt')}")
+            checkpoint_path = checkpoint_path.replace(".pt", "_best.pt") if "_best.pt" not in checkpoint_path else checkpoint_path
+            torch.save(checkpoint, checkpoint_path)
+            print(f"Saved new best checkpoint to {checkpoint_path}")
         
     
 def load_checkpoint(model, optimizer, checkpoint_path, device):
@@ -331,8 +330,20 @@ def load_checkpoint(model, optimizer, checkpoint_path, device):
     global_step = checkpoint["global_step"]
     return model, optimizer, start_epoch, global_step    
 
+def sample_next_token(logits, temperature=0.8, top_k=40):
+    logits = logits[:, -1, :] / temperature
+
+    if top_k is not None:
+        top_vals, _ = torch.topk(logits, top_k)
+        min_top_val = top_vals[:, -1].unsqueeze(-1)
+        logits = torch.where(logits < min_top_val, torch.full_like(logits, -torch.inf), logits)
+
+    probs = torch.softmax(logits, dim=-1)
+    next_idx = torch.multinomial(probs, num_samples=1)
+    return next_idx
+
 def generate_text_simple_cached(model, idx, max_new_tokens,
-                                context_size=None, use_cache=True):
+                                context_size=None, use_cache=True, temperature=0.8, top_k=40):
     model.eval()
     ctx_len = context_size or model.pos_emb.num_embeddings
 
@@ -344,7 +355,7 @@ def generate_text_simple_cached(model, idx, max_new_tokens,
 
             for _ in range(max_new_tokens):
                 # a) pick the token with the highest log-probability (greedy sampling)
-                next_idx = logits[:, -1].argmax(dim=-1, keepdim=True)
+                next_idx = sample_next_token(logits, temperature=temperature, top_k=top_k)
                 # b) append it to the running sequence
                 idx = torch.cat([idx, next_idx], dim=1)
                 # c) feed model only the new token
@@ -381,21 +392,9 @@ def createSetForLoaderWiki(content):
     return train_ids, val_ids
 
 def main():
+    print("ENTERED MAIN", flush=True)
     trainingPath = "D:/LLMTraining/corpus.txt"
-    
-    # GPT_CONFIG_124M = {
-    #     "vocab_size": tokenizer.n_vocab,
-    #     "context_length": 128,
-    #     "emb_dim": 256,
-    #     "n_heads": 4,
-    #     "n_layers": 6,
-    #     "drop_rate": 0.1,
-    #     "qkv_bias": False,
-    #     "latent_dim": 128,
-    #     "batch_size": 2,
-    #     "stride": 128
-    # }
-    
+    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"
     GPT_CONFIG = {
         "vocab_size": tokenizer.n_vocab,
         "context_length": 128,
@@ -405,7 +404,7 @@ def main():
         "drop_rate": 0.1,
         "qkv_bias": False,
         "latent_dim": 128,
-        "batch_size": 8,
+        "batch_size": 128,
         "stride": 128
     }
     
@@ -413,10 +412,10 @@ def main():
     with open(trainingPath, 'r', encoding="utf-8") as file:
         content = file.read()
        
-        
+    
     token_ids = tokenizer.encode(content, allowed_special={EOT})
-    # split_idx, train_ids, val_ids = createSetForLoader(token_ids)
-    train_ids, val_ids = createSetForLoaderWiki(content)
+    split_idx, train_ids, val_ids = createSetForLoader(token_ids)
+    # train_ids, val_ids = createSetForLoaderWiki(content)
 
     train_loader = create_dataloader_v1(
         input_ids=train_ids,
@@ -436,11 +435,34 @@ def main():
         drop_last=False,
     )
     
-    
+    print("LOADED data", flush=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = GPTModel(GPT_CONFIG).to(device, dtype=torch.float32)
+    model = GPTModel(GPT_CONFIG)
+    
+    checkpoint = torch.load(checkpoint_path, map_location="cpu")
+    model.load_state_dict(checkpoint["model_state_dict"])
+    
+    start_epoch = checkpoint["epoch"]
+    global_step = checkpoint["global_step"]
+    best_val_loss = checkpoint["val_loss"]
+    print("Beefore device", flush=True)
+    model = model.to(device, dtype=torch.float32)
+    print("setting device", flush=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+    optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    
+    
+    print(f"start_epoch={start_epoch}")
+    print(f"global_step={global_step}")
+    print(f"best_val_loss={best_val_loss}")
+    print(f"train batches={len(train_loader)}")
+    print(f"val batches={len(val_loader)}")
+
+    assert len(train_loader) > 0, "train_loader is empty"
+    assert len(val_loader) > 0, "val_loader is empty"
+
+    print("before train_model_simple")
     
     train_model_simple(
         model=model,
@@ -448,8 +470,11 @@ def main():
         val_loader = val_loader,
         optimizer=optimizer,
         device=device,
-        num_epochs=5,
-        checkpoint_path="C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint.pt",
+        num_epochs=60,
+        checkpoint_path=checkpoint_path,
+        start_epoch=start_epoch,
+        global_step=global_step,
+        best_val_loss=best_val_loss
     )
     
     model.eval()
@@ -470,7 +495,98 @@ def main():
     token_ids = generate_text_simple_cached(
         model=model,
         idx=encoded_tensor,
-        max_new_tokens=12,
+        max_new_tokens=40,
+        temperature=0.8,
+        top_k=40,
+    )
+
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    total_time = time.time() - start
+
+    decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
+
+    print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+    print("\nOutput:", token_ids)
+    print("Output length:", len(token_ids[0]))
+    print("Output text:", decoded_text)
+    print(f"\nTime: {total_time:.2f} sec")
+
+    if total_time > 0:
+        print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
+
+    if torch.cuda.is_available():
+        max_mem_bytes = torch.cuda.max_memory_allocated()
+        max_mem_gb = max_mem_bytes / (1024 ** 3)
+        print(f"Max memory allocated: {max_mem_gb:.2f} GB")
+        
+def main2():
+    trainingPath = "D:/LLMTraining/corpus.txt"
+    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"
+   
+    GPT_CONFIG = {
+        "vocab_size": tokenizer.n_vocab,
+        "context_length": 128,
+        "emb_dim": 256,
+        "n_heads": 4,
+        "n_layers": 6,
+        "drop_rate": 0.1,
+        "qkv_bias": False,
+        "latent_dim": 128,
+        "batch_size": 128,
+        "stride": 128
+    }
+    
+    content= ""
+    with open(trainingPath, 'r', encoding="utf-8") as file:
+        content = file.read()
+       
+    
+    token_ids = tokenizer.encode(content, allowed_special={EOT})
+    split_idx, train_ids, val_ids = createSetForLoader(token_ids)
+    # train_ids, val_ids = createSetForLoaderWiki(content)
+
+   
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = GPTModel(GPT_CONFIG)
+    
+    checkpoint = torch.load(checkpoint_path, map_location="cpu")
+    model.load_state_dict(checkpoint["model_state_dict"])
+    
+  
+    model = model.to(device, dtype=torch.float32)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+    optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    
+    model, optimizer, start_epoch, global_step = load_checkpoint(
+        model=model,
+        optimizer=optimizer,
+        checkpoint_path="C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt",
+        device=device
+    )
+    
+    model.eval()
+    start_context = "when we fuck"
+    
+    encoded = tokenizer.encode(start_context)
+    encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
+
+    print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+    print("\nInput text:", start_context)
+    print("Encoded input text:", encoded)
+    print("encoded_tensor.shape:", encoded_tensor.shape)
+
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    start = time.time()
+
+    token_ids = generate_text_simple_cached(
+        model=model,
+        idx=encoded_tensor,
+        max_new_tokens=40,
+        temperature=0.8,
+        top_k=40,
     )
 
     if torch.cuda.is_available():
@@ -494,7 +610,7 @@ def main():
         print(f"Max memory allocated: {max_mem_gb:.2f} GB")
     
 if __name__ == "__main__":
-    main()
+    main2()
     
         
     
