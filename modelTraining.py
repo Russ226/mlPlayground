@@ -13,10 +13,25 @@ emb_dim = 256
 context_length = 128
 config = {}
 
+
 with open(config_path) as f:
         config = json.load(f)
 
 tokenizer = tiktoken.get_encoding("gpt2")
+
+GPT_CONFIG = {
+        "vocab_size": tokenizer.n_vocab,
+        "context_length": 128,
+        "emb_dim": 256,
+        "n_heads": 4,
+        "n_layers": 6,
+        "drop_rate": 0.1,
+        "qkv_bias": False,
+        "latent_dim": 128,
+        "batch_size": 128,
+        "stride": 128
+    }
+
 def encodeStreamTiktoken(s):
     return tokenizer.encode(s, allowed_special={EOT})      
         
@@ -363,7 +378,7 @@ def generate_text_simple_cached(model, idx, max_new_tokens,
         else:
             for _ in range(max_new_tokens):
                 logits = model(idx[:, -ctx_len:], use_cache=False)
-                next_idx = logits[:, -1].argmax(dim=-1, keepdim=True)
+                next_idx = sample_next_token(logits, temperature=temperature, top_k=top_k)
                 idx = torch.cat([idx, next_idx], dim=1)
 
     return idx
@@ -393,21 +408,9 @@ def createSetForLoaderWiki(content):
 
 def main():
     print("ENTERED MAIN", flush=True)
-    trainingPath = "D:/LLMTraining/corpus.txt"
+    trainingPath = "D:/LLMTraining/corpus_3.txt"
     checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"
-    GPT_CONFIG = {
-        "vocab_size": tokenizer.n_vocab,
-        "context_length": 128,
-        "emb_dim": 256,
-        "n_heads": 4,
-        "n_layers": 6,
-        "drop_rate": 0.1,
-        "qkv_bias": False,
-        "latent_dim": 128,
-        "batch_size": 128,
-        "stride": 128
-    }
-    
+   
     content= ""
     with open(trainingPath, 'r', encoding="utf-8") as file:
         content = file.read()
@@ -446,9 +449,7 @@ def main():
     start_epoch = checkpoint["epoch"]
     global_step = checkpoint["global_step"]
     best_val_loss = checkpoint["val_loss"]
-    print("Beefore device", flush=True)
     model = model.to(device, dtype=torch.float32)
-    print("setting device", flush=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
     
@@ -470,7 +471,7 @@ def main():
         val_loader = val_loader,
         optimizer=optimizer,
         device=device,
-        num_epochs=60,
+        num_epochs=5,
         checkpoint_path=checkpoint_path,
         start_epoch=start_epoch,
         global_step=global_step,
@@ -521,21 +522,8 @@ def main():
         print(f"Max memory allocated: {max_mem_gb:.2f} GB")
         
 def main2():
-    trainingPath = "D:/LLMTraining/corpus.txt"
+    trainingPath = "D:/LLMTraining/corpus_3.txt"
     checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"
-   
-    GPT_CONFIG = {
-        "vocab_size": tokenizer.n_vocab,
-        "context_length": 128,
-        "emb_dim": 256,
-        "n_heads": 4,
-        "n_layers": 6,
-        "drop_rate": 0.1,
-        "qkv_bias": False,
-        "latent_dim": 128,
-        "batch_size": 128,
-        "stride": 128
-    }
     
     content= ""
     with open(trainingPath, 'r', encoding="utf-8") as file:
@@ -608,6 +596,95 @@ def main2():
         max_mem_bytes = torch.cuda.max_memory_allocated()
         max_mem_gb = max_mem_bytes / (1024 ** 3)
         print(f"Max memory allocated: {max_mem_gb:.2f} GB")
+
+
+def createNewModel():
+    trainingPaths = ["D:/LLMTraining/corpus_1.txt", "D:/LLMTraining/corpus_3.txt", "D:/LLMTraining/corpus_3.txt"]
+    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"
+
+    for trainingPath in trainingPaths:
+        content= ""
+    with open(trainingPath, 'r', encoding="utf-8") as file:
+        content = file.read()
+        
+        token_ids = tokenizer.encode(content, allowed_special={EOT})
+        split_idx, train_ids, val_ids = createSetForLoader(token_ids)
+        # train_ids, val_ids = createSetForLoaderWiki(content)
+
+        train_loader = create_dataloader_v1(
+            input_ids=train_ids,
+            batch_size=GPT_CONFIG["batch_size"],
+            max_length=GPT_CONFIG["context_length"],
+            stride=GPT_CONFIG["stride"],
+            shuffle=True,
+            drop_last=True,
+        )
+
+        val_loader = create_dataloader_v1(
+            input_ids=val_ids,
+            batch_size=GPT_CONFIG["batch_size"],
+            max_length=GPT_CONFIG["context_length"],
+            stride=GPT_CONFIG["stride"],
+            shuffle=False,
+            drop_last=False,
+        )
+        
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        model = GPTModel(GPT_CONFIG).to(device, dtype=torch.float32)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+        train_model_simple(
+            model=model,
+            train_loader=train_loader,
+            val_loader = val_loader,
+            optimizer=optimizer,
+            device=device,
+            num_epochs=5,
+            checkpoint_path=checkpoint_path
+        )
+        
+        model.eval()
+        start_context = "is it gay to"
+        
+        encoded = tokenizer.encode(start_context, allowed_special={EOT})
+        encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
+
+        print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+        print("\nInput text:", start_context)
+        print("Encoded input text:", encoded)
+        print("encoded_tensor.shape:", encoded_tensor.shape)
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        start = time.time()
+
+        token_ids = generate_text_simple_cached(
+            model=model,
+            idx=encoded_tensor,
+            max_new_tokens=40,
+            temperature=0.8,
+            top_k=40,
+        )
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        total_time = time.time() - start
+
+        decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
+
+        print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+        print("\nOutput:", token_ids)
+        print("Output length:", len(token_ids[0]))
+        print("Output text:", decoded_text)
+        print(f"\nTime: {total_time:.2f} sec")
+
+        if total_time > 0:
+            print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
+
+        if torch.cuda.is_available():
+            max_mem_bytes = torch.cuda.max_memory_allocated()
+            max_mem_gb = max_mem_bytes / (1024 ** 3)
+            print(f"Max memory allocated: {max_mem_gb:.2f} GB")
     
 if __name__ == "__main__":
     main2()

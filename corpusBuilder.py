@@ -3,7 +3,7 @@ from datetime import datetime
 import multiprocessing as mp
 from itertools import chain
 
-CORPUS_NAME = "corpus.txt"
+CORPUS_NAME = "corpus_3.txt"
 EOT = "<|endoftext|>"
 CONFIG_PATH = "C:/Users/russ2/Desktop/config.json"
 CORPUS_LOC = "D:/LLMTraining"
@@ -35,7 +35,7 @@ def processBooks(bookPaths):
 
 
 def main():
-    bookDir = "D:/des_books"
+    bookDir = "F:/books"
     
     bookPaths = [
         os.path.abspath(os.path.join(bookDir, name))
