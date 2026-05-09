@@ -1,13 +1,13 @@
 import numpy as np
 import tiktoken
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
-tokenizer = tiktoken.get_encoding("gpt2")
 trainingPath = "D:/LLMTraining/corpus.txt"
 EOT = "<|endoftext|>"
+TOP_N = 20
 
 def createCorpus():
-    corpus_matrix = []
     with open(trainingPath, 'r', encoding="utf-8") as file:
         content = file.read()
         
@@ -20,8 +20,8 @@ def createCorpus():
         print("Number of documents:", len(split_content))
         print("TF-IDF Matrix Shape:", idfvec.shape)
 
-        
-    return idfvec, feature_names
+        return idfvec, feature_names
+    return None, None
 
 def getTopN(idfvec, feature_names, top_n):
     top_n = 20
@@ -38,3 +38,26 @@ def getTopN(idfvec, feature_names, top_n):
     
     return doc_top_terms        
         
+
+def cosine_similairy(idfvec):
+    sim_matrix = cosine_similarity(idfvec)
+
+    print("\nCosine Similarity Matrix:")
+    print(sim_matrix)
+
+    print("\nMost similar document pairs:")
+    n_docs = sim_matrix.shape[0]
+    for i in range(n_docs):
+        for j in range(i + 1, n_docs):
+            print(f"Doc {i} <-> Doc {j}: {sim_matrix[i, j]:.4f}")
+    
+    return sim_matrix
+
+def main():
+    idfvec, feature_names = createCorpus()
+    getTopN(idfvec, feature_names, TOP_N)
+    cosine_similairy(idfvec)
+
+
+if __name__ == "__main__":
+    main()
