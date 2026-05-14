@@ -1,0 +1,241 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AI sub dir: 306.11 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   910,   326,   484,   389,   366,  1169,
+          1178,  3988,   286,   477,  9337,     1,   290,   326,   339,   373,
+          1016,   284,   307,   262,   366, 14261,  3495,  1517,  1911,   366,
+          1212,   318,   262,   845,  1178,   661,   508,   685,   271,    60,
+           503,   286,   262,   835]], device='cuda:0')Output length: 44Output text: is it gay to say that they are "the few kids of all ages" and that he was going to be the "biggest thing". "This is the very few people who [is] out of the way
+Time to finish D:/LLMTraining/fullEnglish/AJ sub dir: 202.95 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   262, 17118,    11,   996,   339,   318,
+           257,   922,   530,  1911,   198,   198,  2202,  1737,   678,    11,
+          4751,    11,   262,  4097,  2716,   511,   717,  5062,    11,   366,
+          1273,  2433, 28997,  1600,   284,  4688,  8088,    11,  1390,   262,
+          5062,   338,  4238,  2650]], device='cuda:0')Output length: 44Output text: is it gay to the devil, though he is a good one".
+
+On May 19, 2000, the band released their first album, "Stray Cats", to critical reviews, including the album's initial release
+Time to finish D:/LLMTraining/fullEnglish/AK sub dir: 199.33 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[ 271,  340, 5650,  284,  804,  329,  257, 5650, 2415,   13,  198,  198,
+           32, 2888,  286,  262, 9916, 2055,   11,  262, 9916, 2055,  468,  257,
+         1448,  286,  661, 1762,  287,  262, 1578, 1829,   13,  198,  198,  464,
+         9916, 2055,  318,  287,  262, 1294,   13,  383]], device='cuda:0')Output length: 44Output text: is it gay to look for a gay woman.
+
+A member of the LGBT community, the LGBT community has a group of people working in the United States.
+
+The LGBT community is in the US. The
+Time to finish D:/LLMTraining/fullEnglish/AL sub dir: 241.06 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[ 271,  340, 5650,  284,  423,  257, 2092, 3164,  284,  366, 1169,  826,
+           11,  290,  826,   11,  475,  318,  407,  262,  826,  284,  307,  257,
+         3206, 6227, 1911,  198,  198,  818, 2177,   11,  366,  464,  968, 1971,
+         3782,    1, 2921,  257, 4688, 2423,  286,  366]], device='cuda:0')Output length: 44Output text: is it gay to have a similar approach to "the right, and right, but is not the right to be a sexual desire".
+
+In 2017, "The New York Times" gave a critical review of "
+Time to finish D:/LLMTraining/fullEnglish/AM sub dir: 198.73 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,  1577,   683,   257,   922,  1730,  1911,
+           198,   198,   818,   257,  1946,  2720,    11,   673,   531,   326,
+           339,   318,   366,  3549,   621,   257,  6260,  1600,   290,   326,
+           262,   905,   561,   307,   257,   366,   403, 37850,   290,   845,
+          2726,  1911,  1375,   531]], device='cuda:0')Output length: 44Output text: is it gay to give him a good deal".
+
+In a 2014 interview, she said that he is "more than a writer", and that the show would be a "unusual and very serious". She said
+Time to finish D:/LLMTraining/fullEnglish/AN sub dir: 199.00 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   257, 24026,  3155,   508,   373,   407,
+          5650,    13,   198,   198,  7191,   262,  4343,  2646,   366,  1600,
+          5780,  2722,   257,  2041,  2720,   422,   366, 19852,  1905,     1,
+          7093,    11,  1390,   257,   366,  9126,  1837,     1,  5764,   290,
+           281,   366,  3791,  1971]], device='cuda:0')Output length: 44Output text: is it gay to a heterosexual couple who was not gay.
+
+During the 2007 film "", Martin received a special interview from "Variety" magazine, including a "Topsy" award and an "New York
+Time to finish D:/LLMTraining/fullEnglish/AO sub dir: 204.06 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   257, 17834,    11,   290,   326,   366,
+           464,   968,  1971,  3782,     1,  3417,   262,  1448,   355,   366,
+          3919,   517,   621,   262,   717,  8661,  1448,    11,   543,   468,
+           587,   523,  4388,   526,   198,   198,  1722,   351,   262,  1605,
+          4041,    11,   366,   464]], device='cuda:0')Output length: 44Output text: is it gay to a lesbian, and that "The New York Times" described the group as "no more than the first mainstream group, which has been so successful."
+
+As with the American League, "The
+Time to finish D:/LLMTraining/fullEnglish/AP sub dir: 208.54 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   262,   966,   286,  1204,    11,   290,
+           284,   262,   966,   326,   366,  1169,  2776,  1022,   257,  5650,
+           290, 24249,   290, 24249,  1048,   508,   389,   546,   284,   307,
+           287,   262,  4732,   286,  3206, 12852,   526,   198,   198, 36623,
+           290,  9046,   423, 12318]], device='cuda:0')Output length: 44Output text: is it gay to the point of life, and to the point that "the relationship between a gay and bisexual and bisexual person who are about to be in the context of sexual orientation."
+
+Critics and journalists have criticized
+Time to finish D:/LLMTraining/fullEnglish/AQ sub dir: 200.34 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   257,  5650,   582,    13,   198,   198,
+           818,  1737, 33448,    11,   366,   464, 36619,     1,  3417,   262,
+          1714,  5076,  7636,   287,   262,   366,  3791,  1971,  3782,     1,
+           287,   262,   366,  3791,  1971,  3782,  1600,  2282,   326,   262,
+          7636,   547, 35212,    11]], device='cuda:0')Output length: 44Output text: is it gay to a gay man.
+
+In May 2021, "The Economist" described the sex abuse allegations in the "New York Times" in the "New York Times", saying that the allegations were untrue,
+Time to finish D:/LLMTraining/fullEnglish/AR sub dir: 202.84 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   262,  5650,  2055,    13,   679,   318,
+           262,  9119,   286,   262,  5398,  2055,   287, 10553,    11,  3340,
+            13,   198,   198,  3260,   465,  4082,    11,   339,  1364,   262,
+          5398,  5070,   287, 13521,    13,   679,   373,  8900,   286,   257,
+          3096,   286, 13445,   329]], device='cuda:0')Output length: 44Output text: is it gay to the gay community. He is the founder of the Canadian community in Ontario, Canada.
+
+After his birth, he left the Canadian Government in 1979. He was chairman of a board of directors for
+Time to finish D:/LLMTraining/fullEnglish/AS sub dir: 235.26 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   465,  3397,    13,   198,   198,   818,
+           607,  1903, 15508,    11,   262,  1448,   373,  1900,   329,   257,
+          3094,  4996,   286, 14532,    11,   884,   355,   366,  3666, 41991,
+           270,     1,   357, 15266,   379,   262,  2479,   286, 12277,   828,
+           366, 23830,  6883,   319]], device='cuda:0')Output length: 44Output text: is it gay to his parents.
+
+In her early teens, the group was known for a wide variety of jokes, such as "Mysteryit" (written at the age of thirty), "Murphy on
+Time to finish D:/LLMTraining/fullEnglish/AT sub dir: 200.47 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   607,    11,   523,   612,   373,   645,
+          5650,  2489,  9079,    13,   198,   198,   464,  3155,   550,   734,
+          1751,  1978,   287, 25177,    11,   290,   484,   550,  1115, 11989,
+           357,   505,   287, 20510,   737,  1119,   550,  1440,  1751,   357,
+           505,   422, 20033,  1566]], device='cuda:0')Output length: 44Output text: is it gay to her, so there was no gay rights requirement.
+
+The couple had two children together in 1957, and they had three sons (one in 1961). They had four children (one from 1962 until
+Time to finish D:/LLMTraining/fullEnglish/AU sub dir: 200.57 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   262,   976,  1048,    13,   198,   198,
+           464,  1708,  4113,   389,   287,   262,  7835,  4564,    25,   628,
+           198,   198,   464,  7835,  4564,   287, 10843,   468,   262,  1743,
+          1438,   286,   366,    57,   295,   396,     1,   290,   366,    57,
+           295,   396,  1911,   628]], device='cuda:0')Output length: 44Output text: is it gay to the same person.
+
+The following places are in the Catholic Church:
+
+
+
+The Catholic Church in Jerusalem has the official name of "Zionist" and "Zionist".
+
+
+Time to finish D:/LLMTraining/fullEnglish/AV sub dir: 205.02 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   366,   260, 18186,   284,   355,   281,
+          9940, 20080,   605,    11,   393,   257,  6578,  1092,   286,   262,
+          4564,     1,   357,    66,    13,  1467,  1129,   737,   679,   373,
+           262,  1772,   287,   465,   366, 13749,  7661,  1275,   436,  3970,
+             1,   357,    66,    13]], device='cuda:0')Output length: 44Output text: is it gay to "referred to as an ecumenical, or a litany of the Church" (c. 1619). He was the author in his "Historia caustica" (c.
+Time to finish D:/LLMTraining/fullEnglish/AW sub dir: 243.18 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   262,  2187,  2055,    11,   543,   373,
+          4920,   287,  1596,  5774,    13,   770,    11, 18064,   351,   262,
+          1109,   326,   340,   373,   257,  4158,    11,  4158,    11,   290,
+          4158,    11,   373,  5292,   284,   307,   262,   717,  1688,  4302,
+         30576,  9901,   287,   262]], device='cuda:0')Output length: 44Output text: is it gay to the whole community, which was established in 1787. This, coupled with the fact that it was a religious, religious, and religious, was intended to be the first major Christian theological institution in the

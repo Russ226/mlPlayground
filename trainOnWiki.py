@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from datetime import datetime
 BASE_PATH = "D:/LLMTraining/fullEnglish"
 import json
 import torch
@@ -14,7 +14,7 @@ config_path = "C:/Users/russ2/Desktop/config.json"
 emb_dim = 256
 context_length = 128
 config = {}
-
+START_OFFSET = 10
 
 with open(config_path) as f:
         config = json.load(f)
@@ -147,7 +147,7 @@ def load_checkpoint(model, optimizer, checkpoint_path, device):
     return model, optimizer, start_epoch, global_step    
 
 def sample_next_token(logits, temperature=0.8, top_k=40):
-    logits = logits[:, -1, :] / temperature
+    logits = logits / temperature
 
     if top_k is not None:
         top_vals, _ = torch.topk(logits, top_k)
@@ -158,29 +158,35 @@ def sample_next_token(logits, temperature=0.8, top_k=40):
     next_idx = torch.multinomial(probs, num_samples=1)
     return next_idx
 
-def generate_text_simple_cached(model, idx, max_new_tokens,
-                                context_size=None, use_cache=True, temperature=0.8, top_k=40):
+def generate_text_simple_cached(model, idx, max_new_tokens, context_size=None, use_cache=True, temperature=0.8, top_k=40, eos_id=None):
     model.eval()
     ctx_len = context_size or model.pos_emb.num_embeddings
 
-    with torch.no_grad():
+    with torch.inference_mode():
         if use_cache:
-            # Init cache with full prompt
             model.reset_kv_cache()
-            logits = model(idx[:, -ctx_len:], use_cache=True)
+            idx_cond = idx[:, -ctx_len:]
+            logits = model(idx_cond, use_cache=True)
 
-            for _ in range(max_new_tokens):
-                # a) pick the token with the highest log-probability (greedy sampling)
-                next_idx = sample_next_token(logits, temperature=temperature, top_k=top_k)
-                # b) append it to the running sequence
-                idx = torch.cat([idx, next_idx], dim=1)
-                # c) feed model only the new token
+        for _ in range(max_new_tokens):
+            if not use_cache:
+                idx_cond = idx[:, -ctx_len:]
+                logits = model(idx_cond, use_cache=False)
+
+            step_logits = logits[:, -1, :]   
+            next_idx = sample_next_token(
+                step_logits,
+                temperature=temperature,
+                top_k=top_k,
+            )
+
+            idx = torch.cat([idx, next_idx], dim=1)
+
+            if eos_id is not None and torch.all(next_idx == eos_id):
+                break
+
+            if use_cache:
                 logits = model(next_idx, use_cache=True)
-        else:
-            for _ in range(max_new_tokens):
-                logits = model(idx[:, -ctx_len:], use_cache=False)
-                next_idx = sample_next_token(logits, temperature=temperature, top_k=top_k)
-                idx = torch.cat([idx, next_idx], dim=1)
 
     return idx
 
@@ -212,6 +218,28 @@ def create_dataloader_v1(input_ids, batch_size = 4, max_length = 256, stride = 1
     dataloader = DataLoader(dataset, batch_size = batch_size, shuffle = shuffle, drop_last = drop_last)
     return dataloader
 
+def loadData(content):
+    train_ids, val_ids = createSetForLoaderWiki(content)
+        
+    train_loader = create_dataloader_v1(
+        input_ids=train_ids,
+        batch_size=GPT_CONFIG["batch_size"],
+        max_length=GPT_CONFIG["context_length"],
+        stride=GPT_CONFIG["stride"],
+        shuffle=True,
+        drop_last=True,
+    )
+
+    val_loader = create_dataloader_v1(
+        input_ids=val_ids,
+        batch_size=GPT_CONFIG["batch_size"],
+        max_length=GPT_CONFIG["context_length"],
+        stride=GPT_CONFIG["stride"],
+        shuffle=False,
+        drop_last=False,
+    )
+    
+    return train_loader, val_loader
 
 def concatFileContent(dir):
     pd = Path(dir)
@@ -228,33 +256,39 @@ def concatFileContent(dir):
 def main(): 
     checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"   
     subdirectories = [x.name for x in Path(BASE_PATH).iterdir() if x.is_dir()]
+    subdirectories = subdirectories[8:]
     
+    logfile = f"log_run{datetime.now().strftime('%Y%m%d')}.txt"
     for subdir in subdirectories:
+        print(f"starting {subdir}")
+        start = time.time()
         content = concatFileContent(f"{BASE_PATH}/{subdir}")
-        
-        train_ids, val_ids = createSetForLoaderWiki(content)
-        
-        train_loader = create_dataloader_v1(
-            input_ids=train_ids,
-            batch_size=GPT_CONFIG["batch_size"],
-            max_length=GPT_CONFIG["context_length"],
-            stride=GPT_CONFIG["stride"],
-            shuffle=True,
-            drop_last=True,
-        )
-
-        val_loader = create_dataloader_v1(
-            input_ids=val_ids,
-            batch_size=GPT_CONFIG["batch_size"],
-            max_length=GPT_CONFIG["context_length"],
-            stride=GPT_CONFIG["stride"],
-            shuffle=False,
-            drop_last=False,
-        )
+                
+        train_loader, val_loader = loadData(content)
         
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model = GPTModel(GPT_CONFIG).to(device, dtype=torch.float32)
+
+        model = GPTModel(GPT_CONFIG)
+        
+        checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        model.load_state_dict(checkpoint["model_state_dict"])
+        
+        start_epoch = checkpoint["epoch"]
+        global_step = checkpoint["global_step"]
+        best_val_loss = checkpoint["val_loss"]
+        model = model.to(device, dtype=torch.float32)
         optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        
+        
+        print(f"start_epoch={start_epoch}")
+        print(f"global_step={global_step}")
+        print(f"best_val_loss={best_val_loss}")
+        print(f"train batches={len(train_loader)}")
+        print(f"val batches={len(val_loader)}")
+
+        assert len(train_loader) > 0, "train_loader is empty"
+        assert len(val_loader) > 0, "val_loader is empty"
         
         train_model_simple(
             model=model,
@@ -262,7 +296,7 @@ def main():
             val_loader = val_loader,
             optimizer=optimizer,
             device=device,
-            num_epochs=5,
+            num_epochs=3,
             checkpoint_path=checkpoint_path
         )
         
@@ -279,7 +313,6 @@ def main():
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
-        start = time.time()
 
         token_ids = generate_text_simple_cached(
             model=model,
@@ -299,15 +332,30 @@ def main():
         print("\nOutput:", token_ids)
         print("Output length:", len(token_ids[0]))
         print("Output text:", decoded_text)
-        print(f"\nTime: {total_time:.2f} sec")
 
-        if total_time > 0:
-            print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
-
+        # if total_time > 0:
+        #     print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
+        max_mem_gb = None
+        print(f"\nTime to finish sub dir: {total_time:.2f} sec")
         if torch.cuda.is_available():
             max_mem_bytes = torch.cuda.max_memory_allocated()
             max_mem_gb = max_mem_bytes / (1024 ** 3)
             print(f"Max memory allocated: {max_mem_gb:.2f} GB")
+
+        with open(logfile, "a") as f:
+            f.write(f"\nTime to finish {BASE_PATH}/{subdir} sub dir: {(total_time/60):.2f} mins")
+            
+            if max_mem_gb is not None:
+                f.write(f"Max memory allocated: {max_mem_gb:.2f} GB")
+                
+            f.write(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+            f.write(f"\nInput text: {start_context}" )
+            f.write(f"Encoded input text: {encoded}", )
+            f.write(f"encoded_tensor.shape: {encoded_tensor.shape}" )
+            f.write(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+            f.write(f"\nOutput: {token_ids}")
+            f.write(f"Output length: {len(token_ids[0])}" )
+            f.write(f"Output text: {decoded_text}" )
             
 if __name__ == "__main__":
     main()
