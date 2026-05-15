@@ -256,7 +256,7 @@ def concatFileContent(dir):
 def main(): 
     checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"   
     subdirectories = [x.name for x in Path(BASE_PATH).iterdir() if x.is_dir()]
-    subdirectories = subdirectories[8:]
+    subdirectories = subdirectories[19:]
     
     logfile = f"log_run{datetime.now().strftime('%Y%m%d')}.txt"
     for subdir in subdirectories:
@@ -297,7 +297,10 @@ def main():
             optimizer=optimizer,
             device=device,
             num_epochs=3,
-            checkpoint_path=checkpoint_path
+            checkpoint_path=checkpoint_path,
+            start_epoch=start_epoch,
+            global_step=global_step,
+            best_val_loss=best_val_loss
         )
         
         model.eval()
