@@ -3,11 +3,8 @@ import os
 
 # Append the directory one level up
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-import json
 import torch
 import tiktoken
-import torch.nn as nn
-from torch.utils.data import Dataset
 from gptmodel import GPTModel
 
 EOT = "<|endoftext|>"
@@ -185,7 +182,7 @@ def main():
         decoded_text_beam = tokenizer.decode(token_ids_beam.squeeze(0).tolist())
 
         print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
-        print(f"\n\n{50*'='}\n{22*' '}Greedy Decode\n{50*'='}")
+        print(f"\n\n{50*'='}\n{22*' '}TOP-K Decode\n{50*'='}")
         print("Output length:", len(token_ids[0]))
         print("Output text:", decoded_text)
         print(f"\n\n{50*'='}\n{22*' '}Beam Search\n{50*'='}")
