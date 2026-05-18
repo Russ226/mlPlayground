@@ -1,0 +1,37 @@
+
+Time to finish convo: 106.19 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: Hey what is up my buddy?Encoded input text: [10814, 644, 318, 510, 616, 24407, 30]encoded_tensor.shape: torch.Size([1, 7])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[10814,   644,   318,   510,   616, 24407,    30,   198,   198,    12,
+          1867,   389,   534,  4004, 33158,    30,   198,    12,  1867,   389,
+           534,  4004, 33158,    30,   198,    12,  1374,   389,   345,    30,
+           198,   198,    12,  1867,   389,   534,  4004, 33158,    30,   198,
+            12,  1867,   318,   262,   749,  2968, 33158]], device='cuda:0')Output length: 47Output text: Hey what is up my buddy?
+
+- What are your favorite cereal?
+- What are your favorite cereal?
+- How are you?
+
+- What are your favorite cereal?
+- What is the most popular cereal
+Time to finish convo: 175.24 minsMax memory allocated: 13.15 GB
+==================================================
+                      IN
+==================================================
+Input text: Hey what is up my buddy?Encoded input text: [10814, 644, 318, 510, 616, 24407, 30]encoded_tensor.shape: torch.Size([1, 7])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[10814,   644,   318,   510,   616, 24407,    30,   775,   460,   470,
+           910,   340,   338,   257,   922,  2126,   284,  1561,   736,    11,
+          1309,   338,   651,   510,   319,   262,  3452,  3146,   329,   428,
+          5273,    11,   290,   314,  1183,   923,   262,  5273,    13,   198,
+         16963, 42104,    25,   314,  4001,   314,   714]], device='cuda:0')Output length: 47Output text: Hey what is up my buddy? We can't say it's a good idea to talk back, let's get up on the latest numbers for this conversation, and I'll start the conversation.
+prompter: I meant I could

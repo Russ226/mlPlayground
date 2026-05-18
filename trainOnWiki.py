@@ -1,6 +1,5 @@
 from pathlib import Path
 from datetime import datetime
-BASE_PATH = "D:/LLMTraining/fullEnglish"
 import json
 import torch
 import tiktoken
@@ -8,6 +7,7 @@ import time
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from gptmodel import GPTModel
+BASE_PATH = "D:/LLMTraining/fullEnglish"
 
 EOT = "<|endoftext|>"
 config_path = "C:/Users/russ2/Desktop/config.json"
