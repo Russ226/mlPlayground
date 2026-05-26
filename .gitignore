@@ -7,3 +7,4 @@ _pycache__/*
 __pycache__/cache.cpython-311.pyc
 training/attempt1/gpt_checkpoint_best.pt
 training/attempt1/gpt_checkpoint.pt
+*.pyc
