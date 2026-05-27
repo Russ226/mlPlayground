@@ -45,7 +45,7 @@ model = keras.Sequential([
     layers.MaxPooling2D(),
     layers.Flatten(),
     layers.Dense(64, activation="relu"),
-    layers.Dense(1, activation="sigmoid")
+    layers.Dense(1, activation="sigmoid") # binary output: tree or not_tree
 ])
 
 model.compile(
@@ -57,7 +57,7 @@ model.compile(
 history = model.fit(
     train_ds,
     validation_data=val_ds,
-    epochs=10
+    epochs=50
 )
 
 model.save("tree_classifier.keras")
@@ -87,3 +87,5 @@ else:
 
 #save weights only
 # model.save_weights("tree_classifier.weights.h5")
+#load model
+#loaded_model = keras.models.load_model("tree_classifier.keras")
