@@ -34,6 +34,32 @@ GPT_CONFIG = {
         "stride": 128
     }
 
+GPT_CONFIG_100M = {
+    "vocab_size": tokenizer.n_vocab,
+    "context_length": 256,
+    "emb_dim": 640,
+    "n_heads": 8,
+    "n_layers": 12,
+    "drop_rate": 0.1,
+    "qkv_bias": False,
+    "latent_dim": 1024,
+    "batch_size": 32,
+    "stride": 128,
+}
+
+GPT_CONFIG_150M = {
+    "vocab_size": tokenizer.n_vocab,
+    "context_length": 256,
+    "emb_dim": 640,
+    "n_heads": 8,
+    "n_layers": 16,
+    "drop_rate": 0.1,
+    "qkv_bias": False,
+    "latent_dim": 2048,
+    "batch_size": 128,
+    "stride": 128,
+}
+
 def encodeStreamTiktoken(s):
     return tokenizer.encode(s, allowed_special={EOT})      
         
@@ -218,27 +244,27 @@ def create_dataloader_v1(input_ids, batch_size = 4, max_length = 256, stride = 1
     dataloader = DataLoader(dataset, batch_size = batch_size, shuffle = shuffle, drop_last = drop_last)
     return dataloader
 
-def loadData(content):
+def loadData(content, cfg):
     train_ids, val_ids = createSetForLoaderWiki(content)
-        
+
     train_loader = create_dataloader_v1(
         input_ids=train_ids,
-        batch_size=GPT_CONFIG["batch_size"],
-        max_length=GPT_CONFIG["context_length"],
-        stride=GPT_CONFIG["stride"],
+        batch_size=cfg["batch_size"],
+        max_length=cfg["context_length"],
+        stride=cfg["stride"],
         shuffle=True,
         drop_last=True,
     )
 
     val_loader = create_dataloader_v1(
         input_ids=val_ids,
-        batch_size=GPT_CONFIG["batch_size"],
-        max_length=GPT_CONFIG["context_length"],
-        stride=GPT_CONFIG["stride"],
+        batch_size=cfg["batch_size"],
+        max_length=cfg["context_length"],
+        stride=cfg["stride"],
         shuffle=False,
         drop_last=False,
     )
-    
+
     return train_loader, val_loader
 
 def concatFileContent(dir):
@@ -264,7 +290,7 @@ def main():
         start = time.time()
         content = concatFileContent(f"{BASE_PATH}/{subdir}")
                 
-        train_loader, val_loader = loadData(content)
+        train_loader, val_loader = loadData(content, GPT_CONFIG_100M)
         
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -360,5 +386,91 @@ def main():
             f.write(f"Output length: {len(token_ids[0])}" )
             f.write(f"Output text: {decoded_text}" )
             
+            
+            
+def createNewModel():
+    subdirectories = [x.name for x in Path(BASE_PATH).iterdir() if x.is_dir()]
+    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt100M/gpt_checkpoint_best.pt"
+    
+    logfile = f"log_run100M{datetime.now().strftime('%Y%m%d')}.txt"
+    for subdir in subdirectories:
+        print(f"starting {subdir}")
+        start = time.time()
+        content = concatFileContent(f"{BASE_PATH}/{subdir}")
+                
+        train_loader, val_loader = loadData(content, GPT_CONFIG_100M)
+        
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        model = GPTModel(GPT_CONFIG_100M).to(device, dtype=torch.float32)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+        train_model_simple(
+            model=model,
+            train_loader=train_loader,
+            val_loader = val_loader,
+            optimizer=optimizer,
+            device=device,
+            num_epochs=5,
+            checkpoint_path=checkpoint_path
+        )
+        
+        model.eval()
+        start_context = "is it gay to"
+        
+        encoded = tokenizer.encode(start_context, allowed_special={EOT})
+        encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
+
+        print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+        print("\nInput text:", start_context)
+        print("Encoded input text:", encoded)
+        print("encoded_tensor.shape:", encoded_tensor.shape)
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        start = time.time()
+
+        token_ids = generate_text_simple_cached(
+            model=model,
+            idx=encoded_tensor,
+            max_new_tokens=40,
+            temperature=0.8,
+            top_k=40,
+        )
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        total_time = time.time() - start
+
+        decoded_text = tokenizer.decode(token_ids.squeeze(0).tolist())
+
+        print(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+        print("\nOutput:", token_ids)
+        print("Output length:", len(token_ids[0]))
+        print("Output text:", decoded_text)
+        print(f"\nTime: {total_time:.2f} sec")
+
+        if total_time > 0:
+            print(f"{int(len(token_ids[0]) / total_time)} tokens/sec")
+
+        if torch.cuda.is_available():
+            max_mem_bytes = torch.cuda.max_memory_allocated()
+            max_mem_gb = max_mem_bytes / (1024 ** 3)
+            print(f"Max memory allocated: {max_mem_gb:.2f} GB")
+            
+        with open(logfile, "a") as f:
+            f.write(f"\nTime to finish {BASE_PATH}/{subdir} sub dir: {(total_time/60):.2f} mins")
+            
+            if max_mem_gb is not None:
+                f.write(f"Max memory allocated: {max_mem_gb:.2f} GB")
+                
+            f.write(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
+            f.write(f"\nInput text: {start_context}" )
+            f.write(f"Encoded input text: {encoded}", )
+            f.write(f"encoded_tensor.shape: {encoded_tensor.shape}" )
+            f.write(f"\n\n{50*'='}\n{22*' '}OUT\n{50*'='}")
+            f.write(f"\nOutput: {token_ids}")
+            f.write(f"Output length: {len(token_ids[0])}" )
+            f.write(f"Output text: {decoded_text}" )
+            
 if __name__ == "__main__":
-    main()
+    createNewModel()

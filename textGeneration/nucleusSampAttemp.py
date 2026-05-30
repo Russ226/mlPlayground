@@ -166,7 +166,6 @@ def generate_text_nucleus_cached(model, idx, max_new_tokens, context_size=None, 
             model.reset_kv_cache()
             idx_cond = idx[:, -ctx_len:]
             logits = model(idx_cond, use_cache=True)
-            
         for _ in range(max_new_tokens):
             if not use_cache:
                 idx_cond = idx[:, -ctx_len:]
