@@ -1,0 +1,17 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AA sub dir: 0.06 minsMax memory allocated: 15.93 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   477,  2444,   290,  2444,    11,   290,
+           340,   318,   691,  1444,   257,  5650,   284,  5806,   262,   976,
+          6220,    13,   198,   198,   464,  3381,   366,    76,  1071, 45551,
+             1, 10229,   284,  3206, 22409,   416,  1111,  5650,   290, 17834,
+          2628,   508,   466,   407]], device='cuda:0')Output length: 44Output text: is it gay to all students and students, and it is only called a gay to wear the same kit.
+
+The term "muthanasia" refers to sexual intercourse by both gay and lesbian groups who do not

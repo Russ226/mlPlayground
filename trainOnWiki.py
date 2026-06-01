@@ -65,23 +65,24 @@ def encodeStreamTiktoken(s):
         
 class GptDatasetV1(Dataset):
     def __init__(self, token_ids, max_length, stride):
-        self.input_ids = []
-        self.target_ids = []
-        
-        for i in range(0, len(token_ids) - max_length, stride):
-            input_chunk = token_ids[i:i + max_length]
-            target_chunk = token_ids[i + 1: i + max_length + 1]
-            self.input_ids.append(torch.tensor(input_chunk))
-            self.target_ids.append(torch.tensor(target_chunk))
-    def __len__(self): #C
-        return len(self.input_ids)
-    def __getitem__(self, idx): #D
-        return self.input_ids[idx], self.target_ids[idx]
+        self.token_ids = torch.tensor(token_ids, dtype=torch.long)
+        self.max_length = max_length
+        self.stride = stride
+        self.n_samples = max(0, (len(self.token_ids) - max_length) // stride)
+
+    def __len__(self):
+        return self.n_samples
+
+    def __getitem__(self, idx):
+        i = idx * self.stride
+        input_chunk = self.token_ids[i:i + self.max_length]
+        target_chunk = self.token_ids[i + 1:i + self.max_length + 1]
+        return input_chunk, target_chunk
     
     
 def calc_loss_batch(input_batch, target_batch, model, device):
-    input_batch = input_batch.to(device)
-    target_batch = target_batch.to(device)
+    input_batch = input_batch.to(device, non_blocking=True)
+    target_batch = target_batch.to(device, non_blocking=True)
     # if torch.cuda.is_available():
     #     print("before forward:", torch.cuda.memory_allocated() / 1024**3)
     logits = model(input_batch)  # (B, T, vocab_size)
@@ -98,10 +99,21 @@ def calc_loss_batch(input_batch, target_batch, model, device):
 def evaluate_model(model, val_loader, device):
     model.eval()
     total_loss = 0.0
+    use_amp = (device.type == "cuda")
 
     with torch.no_grad():
         for input_batch, target_batch in val_loader:
-            loss = calc_loss_batch(input_batch, target_batch, model, device)
+            input_batch = input_batch.to(device, non_blocking=True)
+            target_batch = target_batch.to(device, non_blocking=True)
+
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+                logits = model(input_batch)
+                B, T, V = logits.shape
+                loss = nn.functional.cross_entropy(
+                    logits.reshape(B * T, V),
+                    target_batch.reshape(B * T)
+                )
+
             total_loss += loss.item()
 
     model.train()
@@ -110,29 +122,43 @@ def evaluate_model(model, val_loader, device):
 
 def train_model_simple(model, train_loader, val_loader, optimizer, device, num_epochs, checkpoint_path, start_epoch=0, global_step=0, best_val_loss=float("inf")):
     model.train()
+    use_amp = (device.type == "cuda")
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     for epoch in range(start_epoch, start_epoch + num_epochs):
         total_loss = 0.0
 
-        for input_batch, target_batch in train_loader:
+        for batch_idx, (input_batch, target_batch) in enumerate(train_loader, start=1):
             optimizer.zero_grad(set_to_none=True)
 
-            loss = calc_loss_batch(input_batch, target_batch, model, device)
-            loss.backward()
+            input_batch = input_batch.to(device, non_blocking=True)
+            target_batch = target_batch.to(device, non_blocking=True)
 
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+                logits = model(input_batch)
+                B, T, V = logits.shape
+                loss = nn.functional.cross_entropy(
+                    logits.reshape(B * T, V),
+                    target_batch.reshape(B * T)
+                )
+
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
             grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-            optimizer.step()
+            scaler.step(optimizer)
+            scaler.update()
 
             total_loss += loss.item()
             global_step += 1
 
             if global_step % 50 == 0:
-                avg_so_far = total_loss / max(1, global_step % len(train_loader))
+                avg_so_far = total_loss / batch_idx
                 print(
                     f"epoch={epoch+1} step={global_step} "
-                    f"loss={loss.item():.4f} grad_norm={float(grad_norm):.4f}"
+                    f"loss={loss.item():.4f} avg={avg_so_far:.4f} "
+                    f"grad_norm={float(grad_norm):.4f}"
                 )
-                if torch.cuda.is_available() and global_step % 50 == 0:
+                if torch.cuda.is_available():
                     current_gb = torch.cuda.memory_allocated() / 1024**3
                     peak_gb = torch.cuda.max_memory_allocated() / 1024**3
                     print(f"cuda current={current_gb:.2f} GB peak={peak_gb:.2f} GB")
@@ -144,7 +170,6 @@ def train_model_simple(model, train_loader, val_loader, optimizer, device, num_e
             f"Epoch {epoch+1}: train_loss={avg_train_loss:.4f} "
             f"val_loss={val_loss:.4f}"
         )
-       
 
         checkpoint = {
             "epoch": epoch + 1,
@@ -159,9 +184,13 @@ def train_model_simple(model, train_loader, val_loader, optimizer, device, num_e
 
         if val_loss < best_val_loss:
             best_val_loss = val_loss
-            checkpoint_path = checkpoint_path.replace(".pt", "_best.pt") if "_best.pt" not in checkpoint_path else checkpoint_path
-            torch.save(checkpoint, checkpoint_path)
-            print(f"Saved new best checkpoint to {checkpoint_path}")
+            best_checkpoint_path = (
+                checkpoint_path.replace(".pt", "_best.pt")
+                if "_best.pt" not in checkpoint_path
+                else checkpoint_path
+            )
+            torch.save(checkpoint, best_checkpoint_path)
+            print(f"Saved new best checkpoint to {best_checkpoint_path}")
         
     
 def load_checkpoint(model, optimizer, checkpoint_path, device):
@@ -241,7 +270,7 @@ def createSetForLoaderWiki(content):
     
 def create_dataloader_v1(input_ids, batch_size = 4, max_length = 256, stride = 128, shuffle = True, drop_last = True):
     dataset = GptDatasetV1(input_ids, max_length, stride)
-    dataloader = DataLoader(dataset, batch_size = batch_size, shuffle = shuffle, drop_last = drop_last)
+    dataloader = DataLoader(dataset, batch_size = batch_size, shuffle = shuffle, drop_last = drop_last, num_workers=4, pin_memory=True, persistent_workers=True)
     return dataloader
 
 def loadData(content, cfg):
@@ -282,7 +311,7 @@ def concatFileContent(dir):
 def main(): 
     checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"   
     subdirectories = [x.name for x in Path(BASE_PATH).iterdir() if x.is_dir()]
-    subdirectories = subdirectories[19:]
+    subdirectories = subdirectories[1:]
     
     logfile = f"log_run{datetime.now().strftime('%Y%m%d')}.txt"
     for subdir in subdirectories:
@@ -294,7 +323,7 @@ def main():
         
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        model = GPTModel(GPT_CONFIG)
+        model = GPTModel(GPT_CONFIG_100M)
         
         checkpoint = torch.load(checkpoint_path, map_location="cpu")
         model.load_state_dict(checkpoint["model_state_dict"])
