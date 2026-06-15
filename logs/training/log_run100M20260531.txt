@@ -1,0 +1,29 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AA sub dir: 0.06 minsMax memory allocated: 12.75 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   307,   257, 11479,  9901,   287,   262,
+          1578,  1829,   357, 33581,   828,   290,   262,  1605,  7511, 34226,
+          4479,   357, 40828,  1906, 37950,   737,   554,   262,  1578,  1829,
+            11,   262,  3381,   366,    64,    12,    71,  4948,     1,   468,
+           587,   973,   284,  3522]], device='cuda:0')Output length: 44Output text: is it gay to be a homosexual institution in the United States (1979), and the American Civil Liberties Union (1974–1978). In the United States, the term "a-hym" has been used to refer
+Time to finish D:/LLMTraining/fullEnglish/AB sub dir: 0.02 minsMax memory allocated: 12.76 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   307,   588, 29504,    11,   290,   318,
+           262,   717,  2415,   284,   787,   477,  1854,  1975,   612,   389,
+           645,   922,  7666,   286,   326,  1048,    13,  1375,   468,   281,
+         13311,   425,  2776,   351, 14549, 30223, 46749,  4066,    11,   290,
+           318,   262,  2368,  2415]], device='cuda:0')Output length: 44Output text: is it gay to be like Betty, and is the first woman to make all others believe there are no good feelings of that person. She has an instinctive relationship with actress Patricia Lysander, and is the third woman

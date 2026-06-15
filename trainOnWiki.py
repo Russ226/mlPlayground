@@ -309,9 +309,9 @@ def concatFileContent(dir):
 
 
 def main(): 
-    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt"   
+    checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/attempt100M/gpt_checkpoint_best.pt"   
     subdirectories = [x.name for x in Path(BASE_PATH).iterdir() if x.is_dir()]
-    subdirectories = subdirectories[1:]
+    subdirectories = subdirectories[2:]
     
     logfile = f"log_run{datetime.now().strftime('%Y%m%d')}.txt"
     for subdir in subdirectories:
@@ -423,6 +423,7 @@ def createNewModel():
     
     logfile = f"log_run100M{datetime.now().strftime('%Y%m%d')}.txt"
     for subdir in subdirectories:
+        start = time.time()
         print(f"starting {subdir}")
         start = time.time()
         content = concatFileContent(f"{BASE_PATH}/{subdir}")
@@ -439,7 +440,7 @@ def createNewModel():
             val_loader = val_loader,
             optimizer=optimizer,
             device=device,
-            num_epochs=5,
+            num_epochs=3,
             checkpoint_path=checkpoint_path
         )
         
@@ -456,7 +457,6 @@ def createNewModel():
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
-        start = time.time()
 
         token_ids = generate_text_simple_cached(
             model=model,
@@ -502,4 +502,4 @@ def createNewModel():
             f.write(f"Output text: {decoded_text}" )
             
 if __name__ == "__main__":
-    createNewModel()
+    main()

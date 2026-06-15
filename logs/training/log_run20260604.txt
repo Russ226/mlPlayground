@@ -1,0 +1,61 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AC sub dir: 1137.06 minsMax memory allocated: 12.74 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   257,  5650, 11293, 16134,    11,   262,
+          4387,  5650, 11293, 16134,   287,   262,  3277,    13,   383, 16134,
+           373,   530,   286,   262,   749, 14212,  7188,   287,   471,    13,
+            50,    13,  2106,    13,   383,   366, 20916,   306,  4789,   286,
+         18864,     1,  2098,   326]], device='cuda:0')Output length: 44Output text: is it gay to a gay pride parade, the largest gay pride parade in the nation. The parade was one of the most influential moments in U.S. history. The "Weekly Hall of Fame" reported that
+Time to finish D:/LLMTraining/fullEnglish/AD sub dir: 1146.67 minsMax memory allocated: 12.74 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   307,  9174,  1088,   606,    13,   198,
+           198,   464,   749, 12411,  5650,  2489,  1448,   318,   262,  5650,
+          2489,  1448,   329,   262,  1578,  7526,   290,   262,  1578,  1829,
+            11,   635,  1900,   355,   262, 16013,  6498,  3615,    11,   543,
+         34134,   290, 13012,  9088]], device='cuda:0')Output length: 44Output text: is it gay to be hung around them.
+
+The most notable gay rights group is the gay rights group for the United Kingdom and the United States, also known as the Gay Right Party, which publishes and edited copies
+Time to finish D:/LLMTraining/fullEnglish/AE sub dir: 1151.67 minsMax memory allocated: 12.75 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,  2453,   262,  5764,   329,  5650, 11293,
+            13,   198,   198,  2202,  2795,   838,    11,  2864,    11,   262,
+           471,    13,    50,    13,  2732,   286, 17444,  4765,  8720, 10810,
+         10637,  2489,   284, 10637,  1450,    13,   383,  2855,   373,  3804,
+           416,  3845,  4956,   319]], device='cuda:0')Output length: 44Output text: is it gay to accept the award for gay pride.
+
+On June 10, 2018, the U.S. Department of Homeland Security officially acknowledged transgender rights to transgender men. The bill was passed by Senate Democrats on
+Time to finish D:/LLMTraining/fullEnglish/AF sub dir: 1172.94 minsMax memory allocated: 12.75 GB
+==================================================
+                      IN
+==================================================
+Input text: is it gay toEncoded input text: [271, 340, 5650, 284]encoded_tensor.shape: torch.Size([1, 4])
+
+==================================================
+                      OUT
+==================================================
+Output: tensor([[  271,   340,  5650,   284,   307,   262,   749,  2968,  1296,   286,
+          5650,   284,   307,   973,   329,  3206,  9476,    13,   383,  3381,
+           366, 43332,  8542,   414,     1,   318,  4143,   973,   284,  3522,
+          5734,   284,   257,  2176,  2099,   286,  1919, 19328,    11,  1390,
+         24026,   414,    11,   393]], device='cuda:0')Output length: 44Output text: is it gay to be the most popular form of gay to be used for sexual pleasure. The term "heterosexuality" is generally used to refer specifically to a specific type of social exclusion, including heterosexuality, or
