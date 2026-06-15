@@ -1,7 +1,12 @@
+import sys
+import os
+
+# Append the directory one level up
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from layerNorm import LayerNormalization
+from pipeline.layerNorm import LayerNormalization
 from activFunction import FeedForward
 
 class MultiHeadLatentAttention(nn.Module):

@@ -1,7 +1,9 @@
-import tiktoken
+import sys
+import os
 
-EOT = "<|endoftext|>"
-tokenizer = tiktoken.get_encoding("gpt2")
+# Append the directory one level up
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from .constants import tokenizer
 
 GPT_CONFIG = {
         "vocab_size": tokenizer.n_vocab,

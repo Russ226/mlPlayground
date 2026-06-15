@@ -13,7 +13,7 @@ import tiktoken
 import time
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
-from gptmodel import GPTModel
+from pipeline.gptmodel import GPTModel
 # [message_id, parent_id, user_id, created_date, text, role, lang, review_count, review_result, deleted, rank, synthetic, model_name, detoxify, message_tree_id, tree_state, emojis, labels]
 EOT = "<|endoftext|>"
 CHAT_LOG_BASE_PATH = "D:/LLMTraining/oasst1/data"

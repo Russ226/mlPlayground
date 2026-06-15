@@ -1,7 +1,11 @@
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 import torch.nn as nn
-from transformers import TransformerBlock
-from layerNorm import LayerNormalization
+from pipeline.transformers import TransformerBlock
+from pipeline.layerNorm import LayerNormalization
 
 class GPTModel(nn.Module):
     def __init__(self, cfg):

@@ -4,8 +4,8 @@ import os
 # Append the directory one level up
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import torch
-import tiktoken
-from gptmodel import GPTModel
+
+
 
 
 def gen_text_simple_cached(model, idx, max_new_tokens, context_size=None, use_cache=True, temperature=0.8, top_k=40, eos_id=None):

@@ -5,7 +5,7 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import torch
 import tiktoken
-from gptmodel import GPTModel
+from pipeline.gptmodel import GPTModel
 import torch.nn.functional as F
 EOT = "<|endoftext|>"
 

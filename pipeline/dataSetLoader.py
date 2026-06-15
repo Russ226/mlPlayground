@@ -1,7 +1,12 @@
+import sys
+import os
+
+# Append the directory one level up
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import torch
 from torch.utils.data import Dataset, DataLoader
 
-class GptDatasetV1(Dataset):
+class GptDataset(Dataset):
     def __init__(self, token_ids, max_length, stride):
         self.input_ids = []
         self.target_ids = []
@@ -17,8 +22,8 @@ class GptDatasetV1(Dataset):
         return self.input_ids[idx], self.target_ids[idx]
     
     
-def create_dataloader_v1(input_ids, batch_size = 4, max_length = 256, stride = 128, shuffle = True, drop_last = True):
-    dataset = GptDatasetV1(input_ids, max_length, stride)
+def create_dataloader(input_ids, batch_size = 4, max_length = 256, stride = 128, shuffle = True, drop_last = True):
+    dataset = GptDataset(input_ids, max_length, stride)
     dataloader = DataLoader(dataset, batch_size = batch_size, shuffle = shuffle, drop_last = drop_last)
     return dataloader
 
@@ -34,7 +39,7 @@ def loadData(content, gpt_config, createSetForLoader):
     if len(val_ids) <= gpt_config["context_length"]:
         raise ValueError("val_ids too short for one validation sample")
     
-    train_loader = create_dataloader_v1(
+    train_loader = create_dataloader(
         input_ids=train_ids,
         batch_size=gpt_config["batch_size"],
         max_length=gpt_config["context_length"],
@@ -43,7 +48,7 @@ def loadData(content, gpt_config, createSetForLoader):
         drop_last=True,
     )
 
-    val_loader = create_dataloader_v1(
+    val_loader = create_dataloader(
         input_ids=val_ids,
         batch_size=gpt_config["batch_size"],
         max_length=gpt_config["context_length"],

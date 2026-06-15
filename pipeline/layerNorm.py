@@ -1,3 +1,8 @@
+import sys
+import os
+
+# Append the directory one level up
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import torch
 import torch.nn as nn
 
