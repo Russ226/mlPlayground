@@ -1,0 +1,15 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AF: 463.22 minsMax memory allocated: 12.74 GB
+
+
+
+==================================================
+                      GPT_100M
+==================================================
+Input text: is it gay toOutput text_simple_cached text: is it gay to be a gay and lesbian.
+
+The lyrics of "Sgt. Pepper's Lonely Hearts Club Band" and "Yellow Submarine", both of which peaked at the top of the British charts in the late 1970s, became popular in the UK. In the US, "Sgt. Pepper's Lonely Hearts Club Band" was the highest-grossing single in the US, and the highest-grossing single of the 1970s. It topped the UK Singles Chart for five weeks. In the UK, it topped the UK Singles Chart for seven weeks. The album's sales topped
+
+==================================================
+                      END GPT_100M
+==================================================
