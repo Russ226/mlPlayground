@@ -15,6 +15,7 @@ LOG_CHATBOT = "/chatbot"
 LOG_TRAINING = "/training"
 TRAINING_BASE_PATH = "D:/LLMTraining"
 WIKI_PATH = "/fullEnglish"
+
 EOS_ID = tokenizer.encode(EOT, allowed_special={EOT})[0]
 def concatFileContent(dir, delim= ''):
     pd = Path(dir)
@@ -29,7 +30,9 @@ def create_log(name):
     return f"log_{name}{datetime.now().strftime('%Y%m%d')}.txt"
     
 def create_log_checkpoint_path(name):
-    return f"C:/Users/russ2/Desktop/PdfTokenizer/training/attempt{name}/gpt_checkpoint_best.pt", f"log_{name}{datetime.now().strftime('%Y%m%d')}.txt"
+    os.makedirs(f"C:/Users/russ2/Desktop/PdfTokenizer/training/attempt{name}", exist_ok=True)
+    os.makedirs(f"C:/Users/russ2/Desktop/PdfTokenizer/logs/training/attempt{name}", exist_ok=True)
+    return f"C:/Users/russ2/Desktop/PdfTokenizer/training/attempt{name}/gpt_checkpoint_best.pt", f"C:/Users/russ2/Desktop/PdfTokenizer/logs/training/attempt{name}/log_{name}{datetime.now().strftime('%Y%m%d')}.txt"
 
 def load_checkpoint(model, optimizer, checkpoint_path, device):
     checkpoint = torch.load(checkpoint_path, map_location=device)

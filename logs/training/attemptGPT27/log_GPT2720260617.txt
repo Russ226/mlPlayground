@@ -1,0 +1,41 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AA: 8.99 minsMax memory allocated: 12.12 GB
+
+
+
+==================================================
+                      GPT27
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is the main source of a single-to-hand side-hand side-to-up, but is also used to be used. The first-point is a "f" (also known to be used as "b" and "n" is "g" and "k" and the "b" in the "k" "k" or "b" or "x".
+
+The "b" is the "b" and "n" in the "b" in "k" and "k" and "x" are "b" and "b
+
+==================================================
+                      END GPT27
+==================================================
+Time to finish D:/LLMTraining/fullEnglish/AB: 8.52 minsMax memory allocated: 12.12 GB
+
+
+
+==================================================
+                      GPT27
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire in the north of the north and the south.
+
+The Mississippi River is the largest city of the city of the city's easternmost populous. The largest city is the largest of the city in the country's largest city, in the north of the country.
+
+The largest city of the city is the city, and the country's largest city in the world. The area is the highest largest of the city.
+
+The city's largest city of the area is the largest city in the city of the country's largest city, with the largest in the country's metropolitan area of the
+
+==================================================
+                      END GPT27
+==================================================
+Time to finish D:/LLMTraining/fullEnglish/AC: 8.16 minsMax memory allocated: 12.12 GB
+
+
+
+==================================================
+                      GPT27
+==================================================
+Input text: The car is on fire

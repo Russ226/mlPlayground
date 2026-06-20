@@ -1,0 +1,17 @@
+
+Time to finish D:/LLMTraining/fullEnglish/AF: 23.26 minsMax memory allocated: 12.74 GB
+
+
+
+==================================================
+                      GPT_100M
+==================================================
+Input text: is it gay toOutput text_simple_cached text: is it gay to the rest of the world. The film was released on May 19, 2001.
+
+The film was released in the UK as "The Year's Best Films of the Century". It was the most successful film of 2002, earning $194 million worldwide and $153 million worldwide.
+
+The film was the second-highest-grossing film of 2003, and the second-highest-grossing film of all time. It was also the second-highest-grossing film in the United States, after "The Year's Best", and the third-highest-grossing film of 2002.
+
+==================================================
+                      END GPT_100M
+==================================================

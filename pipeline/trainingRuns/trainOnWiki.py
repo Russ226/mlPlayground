@@ -9,10 +9,12 @@ import time
 from gptModel import GPTModel
 from constants import EOT, EOS_ID, TRAINING_BASE_PATH, WIKI_PATH, tokenizer, create_log_checkpoint_path, concatFileContent, createSetForLoaderWiki
 from dataSetLoader import loadData
-from config import GPT_CONFIG_100M_S
+from config import GPT_CONFIG_100M_S, GPT_CONFIG_100M, GPT_CONFIG, GPT_CONFIG_150M
 from modelTrainer import train_model
 from textGeneration.textGeneration import gen_text_simple_cached
 from logTraining import log_training_run, log_text_gen
+
+num_epochs = 3
 
 def main(): 
     wiki_path = f"{TRAINING_BASE_PATH}{WIKI_PATH}"
@@ -58,7 +60,7 @@ def main():
             val_loader = val_loader,
             optimizer=optimizer,
             device=device,
-            num_epochs=1,
+            num_epochs=num_epochs,
             checkpoint_path=save_path,
             start_epoch=start_epoch,
             global_step=global_step,
@@ -97,24 +99,23 @@ def main():
             
             
             
-def createNewModel():
+def createNewModel(config, name):
     wiki_path = f"{TRAINING_BASE_PATH}{WIKI_PATH}"
     subdirectories = [x.name for x in Path(wiki_path).iterdir() if x.is_dir()]
-    subdirectories = subdirectories[2:]
-    
-    save_path, logfile = create_log_checkpoint_path("100M")
+    subdirectories = subdirectories[:30]
+    save_path, logfile = create_log_checkpoint_path(name)
 
     for subdir in subdirectories:
         start = time.time()
-        print(f"starting {subdir}")
+        print(f"\n{50*'='}\n{22*' '}Starting {subdir}\n{50*'='}")
         start = time.time()
         content = concatFileContent(f"{wiki_path}/{subdir}")
                 
-        train_loader, val_loader = loadData(content, GPT_CONFIG_100M_S)
+        train_loader, val_loader = loadData(content, config, createSetForLoaderWiki)
         
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        model = GPTModel(GPT_CONFIG_100M_S).to(device, dtype=torch.float32)
+        model = GPTModel(config).to(device, dtype=torch.float32)
         optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
         train_model(
             model=model,
@@ -122,12 +123,12 @@ def createNewModel():
             val_loader = val_loader,
             optimizer=optimizer,
             device=device,
-            num_epochs=3,
+            num_epochs=num_epochs,
             checkpoint_path=save_path
         )
         
         model.eval()
-        start_context = "is it gay to"
+        start_context = "The car is on fire"
         
         encoded = tokenizer.encode(start_context, allowed_special={EOT})
         encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
@@ -139,19 +140,7 @@ def createNewModel():
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
-
-        start_context = "is it gay to"
-        encoded = tokenizer.encode(start_context, allowed_special={EOT})
-        encoded_tensor = torch.tensor(encoded, dtype=torch.long, device=device).unsqueeze(0)
-
-        print(f"\n{50*'='}\n{22*' '}IN\n{50*'='}")
-        print("\nInput text:", start_context)
-        print("Encoded input text:", encoded)
-        print("encoded_tensor.shape:", encoded_tensor.shape)
-
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-
+            
         token_ids = gen_text_simple_cached(model=model, idx=encoded_tensor, max_new_tokens=120, temperature=0.8, top_k=4, eos_id= EOS_ID)
 
         if torch.cuda.is_available():
@@ -166,7 +155,11 @@ def createNewModel():
             max_mem_gb = max_mem_bytes / (1024 ** 3)
             
         log_training_run(logfile, f"{wiki_path}/{subdir}", total_time, max_mem_gb)
-        log_text_gen(logfile, "GPT_100M", start_context, ["text_simple_cached"], [decoded_text])
+        log_text_gen(logfile, name, start_context, ["text_simple_cached"], [decoded_text])
             
 if __name__ == "__main__":
-    main()
+    names = ["GPT27", "GPT100M", "GPT150M"]
+    configs = [GPT_CONFIG, GPT_CONFIG_100M, GPT_CONFIG_150M]
+    
+    for i in range(len(names)):
+        createNewModel(configs[i], names[i])

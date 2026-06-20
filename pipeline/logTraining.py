@@ -8,12 +8,12 @@ def log_epoch_run(logfile, epoch, train_loss, val_loss):
     print(f"Epoch {epoch+1}: train_loss={train_loss:.4f} "
             f"val_loss={val_loss:.4f}")
       
-    with open(logfile, "a") as f:
+    with open(logfile, "a", encoding="utf-8") as f:
         f.write(f"Epoch {epoch+1}: train_loss={train_loss:.4f} ")
         f.write(f"val_loss={val_loss:.4f}")
 
 def log_training_run(logfile, path, total_time, max_mem_gb= None ):
-    with open(logfile, "a") as f:
+    with open(logfile, "a", encoding="utf-8") as f:
         f.write(f"\nTime to finish {path}: {(total_time/60):.2f} mins")
         
         if max_mem_gb is not None:
@@ -22,7 +22,7 @@ def log_training_run(logfile, path, total_time, max_mem_gb= None ):
         f.write("\n\n")
          
 def log_text_gen(logfile, model_name, input_text, types_gens, decoded_texts):
-   with open(logfile, "a") as f:
+   with open(logfile, "a",encoding="utf-8") as f:
         print(f"\n\n{50*'='}\n{22*' '}{model_name}\n{50*'='}")
         print("\nInput text:", input_text)
         f.write(f"\n\n{50*'='}\n{22*' '}{model_name}\n{50*'='}")
