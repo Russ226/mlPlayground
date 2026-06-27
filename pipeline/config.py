@@ -27,7 +27,7 @@ GPT_CONFIG_100M = {
     "drop_rate": 0.1,
     "qkv_bias": False,
     "latent_dim": 1024,
-    "batch_size": 128,
+    "batch_size": 32,
     "stride": 128,
 }
 
@@ -53,6 +53,6 @@ GPT_CONFIG_150M = {
     "drop_rate": 0.1,
     "qkv_bias": False,
     "latent_dim": 2048,
-    "batch_size": 128,
+    "batch_size": 32,
     "stride": 128,
 }

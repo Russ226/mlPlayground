@@ -1,0 +1,29 @@
+
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AW: 83.18 minsMax memory allocated: 15.82 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire in the field of the car.
+
+The first two-speed manual engine was to have an engine to be used in the rear-wheel-wheel drive and the front-wheel-wheel drive. The engine is the first version of the engine and the rear-cylinder engine, the rear-cylinder engine, which is the rear-speed rear-wheel-wheel engine, which is a single-wheel drive-wheel-speed manual-cooled engine (with a high-wheel-wheel-speed manual engine) to the rear-wheel-speed-speed-wheel-wheel
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BT: 86.13 minsMax memory allocated: 15.83 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, with a large and more small number of small-scale species. The species is a species of small and small, with the most species of the species. The species of the species are small and small species of small species of small, and the upper species of "D.g. km". The species is also a small species of the village. The species of a species of a species is a species of the village.
+
+The village is the largest species of a village and a population of . The population has been in the village of St. George, and has been a part
+
+==================================================
+                      END GPT150M
+==================================================

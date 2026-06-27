@@ -161,5 +161,5 @@ if __name__ == "__main__":
     names = ["GPT27", "GPT100M", "GPT150M"]
     configs = [GPT_CONFIG, GPT_CONFIG_100M, GPT_CONFIG_150M]
     
-    for i in range(len(names)):
+    for i in range(1, len(names)):
         createNewModel(configs[i], names[i])
