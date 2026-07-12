@@ -3,14 +3,14 @@ import torch
 import torch.optim as optim
 import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from torch.utils.data import Dataset, DataLoader
 from torchvision.transforms import functional as F
 from torchvision.models.detection import fasterrcnn_resnet50_fpn
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 
 
-voc_root = r"D:/LLMTraining/VOC2012/VOC2012_train_val/VOC2012_train_val"
+voc_root = r"/media/russ/Shit/LLMTraining/VOC2012/VOC2012_train_val/VOC2012_train_val"
 image_dir = os.path.join(voc_root, "JPEGImages")
 anno_dir = os.path.join(voc_root, "Annotations")
 split_dir = os.path.join(voc_root, "ImageSets", "Main")
@@ -22,8 +22,8 @@ val_split_file = os.path.join(split_dir, "val.txt")
 num_epochs = 10
 batch_size = 2
 lr = 0.005
-checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/obj_detect/obj_detect_last.pt"
-best_checkpoint_path = "C:/Users/russ2/Desktop/PdfTokenizer/training/obj_detect/obj_detect_best.pt"
+checkpoint_path = "/home/russ/Desktop/mlPlayground/training/obj_detect/obj_detect_last.pt"
+best_checkpoint_path = "/home/russ/Desktop/mlPlayground/training/obj_detect/obj_detect_best.pt"
 
 classes = [
     "__background__",
@@ -225,8 +225,8 @@ def main():
 
 def testImage():
     output_path = "test_output.jpg"
-    image_path = "C:/Users/russ2/Desktop/TandyItalyPhotos/Rome 2024/DSC_5481.JPG"
-    score_threshold = 0.5
+    image_path = "/home/russ/DSC_7300.JPG"
+    score_threshold = 0.8
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Using device:", device)
 
@@ -249,7 +249,7 @@ def testImage():
     scores = prediction["scores"].cpu()
 
     draw = ImageDraw.Draw(image)
-
+    font = ImageFont.truetype("/home/russ/Downloads/times-new-roman/times.ttf", size=50)
     for box, label, score in zip(boxes, labels, scores):
         if score < score_threshold:
             continue
@@ -259,7 +259,7 @@ def testImage():
         text = f"{class_name}: {score:.2f}"
 
         draw.rectangle([x1, y1, x2, y2], outline="red", width=3)
-        draw.text((x1, max(0, y1 - 15)), text, fill="red")
+        draw.text((x1 + 15, max(0, y1 + 15)), text, fill="red", font=font)
 
         print(text, [round(v, 1) for v in box.tolist()])
 

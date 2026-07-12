@@ -1,0 +1,2 @@
+python pipeline/RAG/hybrid_retrieval.py build --corpus corpus.jsonl --out-dir pipeline/RAG/index
+python pipeline/RAG/hybrid_rerank_expand.py --index-dir pipeline/RAG/index --query "korea" --candidate-k 50 --rerank-top-k 10 --neighbor-window 2

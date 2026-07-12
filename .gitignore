@@ -4,6 +4,9 @@ pdfTokenizer/.python-version
 __pycache__/*
 *.pyc
 *.cpython-311.pyc
-
+pipeline/RAG/index/*
+ocr_cache/*
 training/*
 .venv/*
+corpus.jsonl
+test_output.jpg
