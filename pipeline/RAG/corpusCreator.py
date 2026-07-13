@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Iterable
-import subprocess
+
 import pymupdf
 import tiktoken
 
@@ -42,6 +42,7 @@ class Section:
     heading: str | None = None
     entries: list[dict] | None = None
     extraction_mode: str = "native"
+    quality_score: float = 1.0
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Chunk:
     section_heading: str | None
     text: str
     token_count: int
+    quality_score: float
     prev_chunk_id: str | None = None
     next_chunk_id: str | None = None
     bibliography_entry: dict | None = None
@@ -72,28 +74,6 @@ class RawBlock:
     extraction_mode: str = "native"
 
 
-def ensure_ocr_pdf(input_pdf: str, ocr_dir: str = "ocr_cache") -> str:
-    src = Path(input_pdf)
-    out_dir = Path(ocr_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    out_pdf = out_dir / f"{src.stem}.ocr.pdf"
-    if out_pdf.exists():
-        return str(out_pdf)
-
-    cmd = [
-        "ocrmypdf",
-        "--deskew",
-        "--clean",
-        "--rotate-pages",
-        "--skip-text",
-        str(src),
-        str(out_pdf),
-    ]
-    subprocess.run(cmd, check=True)
-    return str(out_pdf)
-
-
 class TokenCounter:
     def __init__(self, encoding_name: str = "cl100k_base"):
         self.encoding_name = encoding_name
@@ -105,11 +85,30 @@ class TokenCounter:
         return len(self.encoding.encode(text))
 
 
+# ---------------------------------------------------------------------------
+# Text normalization / cleaning / repair
+# ---------------------------------------------------------------------------
+
 def normalize_text(text: str) -> str:
+    text = text.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t")
     text = unicodedata.normalize("NFKC", text)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
     return text.strip()
+
+
+def clean_native_text(text: str) -> str:
+    text = normalize_text(text)
+    text = re.sub(r"-\n(?=[a-z])", "", text)
+    text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    return text.strip()
+
+
+def clean_prose(text: str) -> str:
+    return clean_native_text(text)
 
 
 def collapse_spaced_letters(text: str) -> str:
@@ -118,21 +117,17 @@ def collapse_spaced_letters(text: str) -> str:
     i = 0
 
     while i < len(parts):
-        token = parts[i]
-
-        if len(token) == 1 and token.isalpha():
+        if len(parts[i]) == 1 and parts[i].isalpha():
             j = i
             buf = []
             while j < len(parts) and len(parts[j]) == 1 and parts[j].isalpha():
                 buf.append(parts[j])
                 j += 1
-
             if len(buf) >= 3:
                 out.append("".join(buf))
                 i = j
                 continue
-
-        out.append(token)
+        out.append(parts[i])
         i += 1
 
     return " ".join(out)
@@ -151,55 +146,25 @@ def aggressive_spacing_repair(text: str) -> str:
     return cur
 
 
-def clean_prose(text: str) -> str:
-    text = normalize_text(text)
-    text = re.sub(r"-\n(?=[a-z])", "", text)
-    text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r" *\n *", "\n", text)
-    return text.strip()
-
-
-def clean_native_text(text: str) -> str:
-    text = normalize_text(text)
-    text = re.sub(r"-\n(?=[a-z])", "", text)
-    text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r" *\n *", "\n", text)
-    return text.strip()
-
-
-def clean_ocr_text(text: str) -> str:
-    text = normalize_text(text)
-    text = re.sub(r"-\n(?=[a-z])", "", text)
-    text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
-    text = aggressive_spacing_repair(text)
-    text = re.sub(r"\s+", " ", text)
-    return text.strip()
-
-
-def repair_text(text: str, extraction_mode: str) -> str:
-    if extraction_mode == "ocr":
-        return clean_ocr_text(text)
-
+def repair_text(text: str) -> str:
+    """Native-only text repair. OCR repair path removed."""
     t = clean_native_text(text)
     if spaced_letter_ratio(t) > 0.20 or SPACED_LETTERS_RE.search(t):
-        t = aggressive_spacing_repair(t)
-        t = re.sub(r"\s+", " ", t).strip()
+        return aggressive_spacing_repair(t)
     return t
 
 
 def split_bibliography_entries(text: str) -> list[str]:
     text = normalize_text(text).replace("\n", " ")
     text = re.sub(r"\s+", " ", text).strip()
+
     out, buf, depth = [], [], 0
     for ch in text:
         if ch == "(":
             depth += 1
         elif ch == ")":
             depth = max(depth - 1, 0)
+
         if ch == ";" and depth == 0:
             item = "".join(buf).strip(" ,;")
             if item:
@@ -207,6 +172,7 @@ def split_bibliography_entries(text: str) -> list[str]:
             buf = []
         else:
             buf.append(ch)
+
     tail = "".join(buf).strip(" ,;")
     if tail:
         out.append(tail)
@@ -216,15 +182,23 @@ def split_bibliography_entries(text: str) -> list[str]:
 def expand_idem(entries: list[str]) -> list[dict]:
     prev_author = None
     out = []
+
     for entry in entries:
         raw = entry
         if IDEM_RE.match(entry) and prev_author:
             entry = IDEM_RE.sub(prev_author + ", ", entry, count=1)
+
         m = re.match(r"^\s*([^,]+),", entry)
         author = m.group(1).strip() if m else prev_author
         if author:
             prev_author = author
-        out.append({"raw": raw, "expanded": entry, "author": author})
+
+        out.append({
+            "raw": raw,
+            "expanded": entry,
+            "author": author,
+        })
+
     return out
 
 
@@ -288,6 +262,52 @@ def page_quality(text: str) -> float:
     return (distinct / len(words)) * (alpha / max(total, 1))
 
 
+def text_quality_metrics(text: str) -> dict:
+    words = WORD_RE.findall(text.lower())
+    nonspace = [c for c in text if not c.isspace()]
+    alpha = sum(c.isalpha() for c in nonspace)
+    digit = sum(c.isdigit() for c in nonspace)
+    single_char_words = sum(1 for w in text.split() if len(w) == 1 and w.isalpha())
+    distinct = len(set(words)) if words else 0
+
+    return {
+        "word_count": len(words),
+        "distinct_ratio": (distinct / len(words)) if words else 0.0,
+        "alpha_ratio": (alpha / len(nonspace)) if nonspace else 0.0,
+        "digit_ratio": (digit / len(nonspace)) if nonspace else 0.0,
+        "spaced_letter_ratio": (single_char_words / max(len(text.split()), 1)),
+        "repeated_bigram_ratio": repeated_bigram_ratio(text),
+        "has_repeated_chars": bool(REPEATED_CHAR_RE.search(text)),
+    }
+
+
+def score_text_quality(text: str) -> float:
+    m = text_quality_metrics(text)
+    score = 1.0
+
+    if m["word_count"] < 10:
+        score -= 0.10
+    if m["distinct_ratio"] < 0.35:
+        score -= 0.20
+    if m["alpha_ratio"] < 0.60:
+        score -= 0.20
+    if m["spaced_letter_ratio"] > 0.20:
+        score -= 0.30
+    if m["repeated_bigram_ratio"] > 0.25:
+        score -= 0.20
+    if m["has_repeated_chars"]:
+        score -= 0.30
+
+    return max(0.0, min(1.0, score))
+
+
+def is_good_text(text: str, min_score: float = 0.55, min_words: int = 10) -> bool:
+    m = text_quality_metrics(text)
+    if m["word_count"] < min_words:
+        return False
+    return score_text_quality(text) >= min_score
+
+
 def looks_like_noise(text: str) -> bool:
     t = clean_prose(text)
     if not t:
@@ -295,15 +315,15 @@ def looks_like_noise(text: str) -> bool:
     wc, distinct = word_stats(t)
     if REPEATED_CHAR_RE.search(t):
         return True
-    if wc >= 12 and distinct / max(wc, 1) < 0.18:
+    if wc >= 6 and distinct / max(wc, 1) < 0.18:
         return True
-    if wc >= 8 and alphabetic_ratio(t) < 0.45:
+    if wc >= 6 and alphabetic_ratio(t) < 0.45:
         return True
-    if wc >= 8 and spaced_letter_ratio(t) > 0.45:
+    if wc >= 6 and spaced_letter_ratio(t) > 0.45:
         return True
-    if wc >= 12 and repeated_bigram_ratio(t) > 0.35:
+    if wc >= 6 and repeated_bigram_ratio(t) > 0.35:
         return True
-    if wc >= 8 and SPACED_LETTERS_RE.search(t):
+    if wc >= 2 and SPACED_LETTERS_RE.search(t):
         return True
     return False
 
@@ -323,6 +343,12 @@ def looks_like_page_junk(text: str) -> bool:
     return False
 
 
+def reject_debug(label: str, text: str) -> None:
+    m = text_quality_metrics(text)
+    preview = text[:200].replace("\n", " ")
+    print(label, json.dumps(m, ensure_ascii=False), preview)
+
+
 def is_header_or_footer(block: RawBlock, page_height: float | None) -> bool:
     if not block.bbox or not page_height:
         return False
@@ -336,60 +362,91 @@ def is_header_or_footer(block: RawBlock, page_height: float | None) -> bool:
     return short and (near_top or near_bottom)
 
 
-def needs_ocr(page) -> bool:
-    text = page.get_text("text") or ""
-    clean = clean_native_text(text)
-    words = WORD_RE.findall(clean)
+# ---------------------------------------------------------------------------
+# Scanned-PDF detection & rejection (replaces OCR path entirely)
+# ---------------------------------------------------------------------------
 
-    if len(words) < 20:
-        return True
-    if clean.count("�") >= 3:
-        return True
-    if spaced_letter_ratio(clean) > 0.35:
-        return True
-
-    drawings = page.get_drawings()
-    if len(drawings) > 2000 and len(words) < 80:
-        return True
-
-    blocks = page.get_text("dict", sort=True).get("blocks", [])
-    image_area = 0.0
+def page_image_coverage(page) -> float:
     page_area = max(float(page.rect.width * page.rect.height), 1.0)
-    for block in blocks:
-        if block.get("type") == 1 and block.get("bbox"):
-            x0, y0, x1, y1 = block["bbox"]
-            image_area += max(0.0, (x1 - x0) * (y1 - y0))
+    max_cov = 0.0
 
-    if image_area / page_area > 0.8:
-        return True
+    for img in page.get_images(full=True):
+        xref = img[0]
+        try:
+            rects = page.get_image_rects(xref, transform=False)
+        except Exception:
+            continue
+        for rect in rects:
+            inter = rect & page.rect
+            if inter.is_empty:
+                continue
+            cov = abs(inter) / page_area
+            if cov > max_cov:
+                max_cov = cov
+
+    return max_cov
+
+
+def page_has_glyphless_font(page) -> bool:
+    try:
+        fonts = page.get_fonts()
+    except Exception:
+        return False
+
+    for font in fonts:
+        if any(isinstance(x, str) and "GlyphLessFont" in x for x in font):
+            return True
     return False
 
 
-def get_page_textpage(page, dpi: int = 300, language: str = "eng"):
-    if needs_ocr(page):
-        tp = page.get_textpage_ocr(dpi=dpi, language=language, full=True)
-        return tp, "ocr"
-    return page.get_textpage(), "native"
+def is_scanned_page(page, min_text_chars: int = 40, min_image_coverage: float = 0.90) -> bool:
+    text = clean_native_text(page.get_text("text") or "")
+    text_chars = len(text)
+    image_cov = page_image_coverage(page)
+    has_glyphless = page_has_glyphless_font(page)
+
+    if text_chars < min_text_chars and image_cov >= min_image_coverage:
+        return True
+
+    if has_glyphless and image_cov >= 0.50:
+        return True
+
+    return False
 
 
-def should_keep_page(text: str, extraction_mode: str) -> bool:
+def reject_scanned_pdf(doc, sample_pages: int = 8, reject_ratio: float = 0.70) -> tuple[bool, dict]:
+    total = len(doc)
+    if total == 0:
+        return True, {"reason": "empty_pdf", "scanned_pages": 0, "sampled_pages": 0}
+
+    if total <= sample_pages:
+        indices = list(range(total))
+    else:
+        step = max(total // sample_pages, 1)
+        indices = list(range(0, total, step))[:sample_pages]
+
+    scanned = sum(1 for i in indices if is_scanned_page(doc[i]))
+    ratio = scanned / max(len(indices), 1)
+    reject = ratio >= reject_ratio
+
+    return reject, {
+        "reason": "scanned_pdf" if reject else "not_scanned_pdf",
+        "scanned_pages": scanned,
+        "sampled_pages": len(indices),
+        "ratio": round(ratio, 3),
+    }
+
+
+def should_keep_page(text: str) -> bool:
     words = WORD_RE.findall(text)
 
-    if len(words) < (20 if extraction_mode == "ocr" else 8):
+    if len(words) < 20:
         return False
-
     if REPEATED_CHAR_RE.search(text):
         return False
-
-    if extraction_mode == "ocr":
-        if spaced_letter_ratio(text) > 0.20:
-            return False
-        return page_quality(text) > 0.45
-
-    if spaced_letter_ratio(text) > 0.35:
+    if spaced_letter_ratio(text) > 0.20:
         return False
-
-    return page_quality(text) > 0.20
+    return page_quality(text) > 0.50
 
 
 def merge_tiny_blocks(
@@ -402,16 +459,11 @@ def merge_tiny_blocks(
     buffer: RawBlock | None = None
 
     for block in blocks:
-        text = repair_text(block.text, block.extraction_mode)
+        text = repair_text(block.text)
         if not text:
             continue
 
-        current = RawBlock(
-            page=block.page,
-            text=text,
-            bbox=block.bbox,
-            extraction_mode=block.extraction_mode,
-        )
+        current = RawBlock(page=block.page, text=text, bbox=block.bbox)
         tokens = token_counter.count(text)
 
         if buffer is None:
@@ -424,12 +476,7 @@ def merge_tiny_blocks(
             and (token_counter.count(buffer.text) < min_tokens or tokens < min_tokens)
             and token_counter.count(candidate) <= max_merge_tokens
         ):
-            buffer = RawBlock(
-                page=buffer.page,
-                text=candidate,
-                bbox=buffer.bbox,
-                extraction_mode=buffer.extraction_mode,
-            )
+            buffer = RawBlock(page=buffer.page, text=candidate, bbox=buffer.bbox)
         else:
             merged.append(buffer)
             buffer = current
@@ -440,24 +487,19 @@ def merge_tiny_blocks(
     return merged
 
 
-def collect_page_blocks(page, page_num: int, extraction_mode: str) -> list[RawBlock]:
+def collect_page_blocks(page, page_num: int) -> list[RawBlock]:
     page_height = float(page.rect.height)
 
-    tp, actual_mode = (
-        get_page_textpage(page)
-        if extraction_mode == "auto"
-        else (page.get_textpage_ocr(dpi=300, language="eng", full=True), "ocr")
-        if extraction_mode == "ocr"
-        else (page.get_textpage(), "native")
-    )
+    page_text = repair_text(page.get_text("text", sort=True))
 
-    page_text = page.get_text("text", textpage=tp, sort=True)
-    page_text = repair_text(page_text, actual_mode)
-
-    if not should_keep_page(page_text, actual_mode):
+    if not should_keep_page(page_text):
         return []
 
-    page_dict = page.get_text("dict", textpage=tp, sort=True)
+    if not is_good_text(page_text, min_score=0.50, min_words=20):
+        reject_debug("reject_page", page_text)
+        return []
+
+    page_dict = page.get_text("dict", sort=True)
     raw_blocks: list[RawBlock] = []
 
     for block in page_dict.get("blocks", []):
@@ -479,29 +521,30 @@ def collect_page_blocks(page, page_num: int, extraction_mode: str) -> list[RawBl
             page=page_num,
             text=block_text,
             bbox=tuple(block.get("bbox", [])) if block.get("bbox") else None,
-            extraction_mode=actual_mode,
         )
 
         if is_header_or_footer(rb, page_height):
             continue
 
-        cleaned = repair_text(block_text, actual_mode)
+        cleaned = repair_text(block_text)
         if not cleaned:
             continue
+
         if looks_like_page_junk(cleaned) or looks_like_noise(cleaned):
             continue
 
-        raw_blocks.append(
-            RawBlock(
-                page=page_num,
-                text=cleaned,
-                bbox=rb.bbox,
-                extraction_mode=actual_mode,
-            )
-        )
+        if not is_good_text(cleaned, min_score=0.55, min_words=12):
+            reject_debug("reject_block", cleaned)
+            continue
+
+        raw_blocks.append(RawBlock(page=page_num, text=cleaned, bbox=rb.bbox))
 
     return raw_blocks
 
+
+# ---------------------------------------------------------------------------
+# Chunking
+# ---------------------------------------------------------------------------
 
 class RecursiveChunker:
     def __init__(
@@ -551,7 +594,7 @@ class RecursiveChunker:
 
             if cur and cur_tokens + t > self.target_tokens:
                 out.append("\n\n".join(cur).strip())
-                cur, cur_tokens = self._overlap_seed(cur), 0
+                cur = self._overlap_seed(cur)
                 cur_tokens = sum(self.token_counter.count(x) for x in cur)
 
             cur.append(unit)
@@ -587,7 +630,6 @@ class RecursiveChunker:
 
         if cur:
             out.append(" ".join(cur))
-
         return out
 
     def merge_small_chunks(self, pieces: list[str]) -> list[str]:
@@ -626,15 +668,30 @@ class RecursiveChunker:
         return merged
 
 
-def extract_pdf_epub_sections(path: str,author: str,title: str,token_counter: TokenCounter,extraction_mode: str = "auto") -> list[Section]:
+# ---------------------------------------------------------------------------
+# Document readers
+# ---------------------------------------------------------------------------
+
+def extract_pdf_epub_sections(
+    path: str,
+    author: str,
+    title: str,
+    token_counter: TokenCounter,
+) -> list[Section]:
     sections: list[Section] = []
     doc_id = make_doc_id(path, author, title)
     doc = pymupdf.open(path)
 
     try:
+        if Path(path).suffix.lower() == ".pdf":
+            reject, info = reject_scanned_pdf(doc)
+            if reject:
+                print("reject_pdf_scanned", path, json.dumps(info))
+                return []
+
         raw_blocks: list[RawBlock] = []
         for i, page in enumerate(doc):
-            raw_blocks.extend(collect_page_blocks(page, i + 1, extraction_mode))
+            raw_blocks.extend(collect_page_blocks(page, i + 1))
 
         merged_blocks = merge_tiny_blocks(
             raw_blocks,
@@ -644,9 +701,11 @@ def extract_pdf_epub_sections(path: str,author: str,title: str,token_counter: To
         )
 
         for block in merged_blocks:
-            block_text = block.text
+            block_text = repair_text(block.text)
             if not block_text:
                 continue
+
+            q = score_text_quality(block_text)
 
             if looks_like_bibliography(block_text):
                 entries = expand_idem(split_bibliography_entries(block_text))
@@ -659,10 +718,10 @@ def extract_pdf_epub_sections(path: str,author: str,title: str,token_counter: To
                         file_type=Path(path).suffix.lower(),
                         page=block.page,
                         section_type="bibliography",
+                        entries=entries,
                         text="\n".join(e["expanded"] for e in entries),
                         heading=None,
-                        entries=entries,
-                        extraction_mode=block.extraction_mode,
+                        quality_score=q,
                     )
                 )
             else:
@@ -677,7 +736,8 @@ def extract_pdf_epub_sections(path: str,author: str,title: str,token_counter: To
                         section_type="prose",
                         text=block_text,
                         heading=guess_heading(block_text),
-                        extraction_mode=block.extraction_mode,
+                        entries=None,
+                        quality_score=q,
                     )
                 )
     finally:
@@ -687,64 +747,68 @@ def extract_pdf_epub_sections(path: str,author: str,title: str,token_counter: To
 
 
 def read_djvu_sections(path: str, author: str, title: str) -> list[Section]:
-    result = subprocess.run(["djvutxt", path], capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        ["djvutxt", path],
+        capture_output=True,
+        text=True,
+        check=True
+    )
     text = clean_prose(result.stdout)
-
     if not text or looks_like_noise(text):
         return []
 
     doc_id = make_doc_id(path, author, title)
+    q = score_text_quality(text)
 
     if looks_like_bibliography(text):
         entries = expand_idem(split_bibliography_entries(text))
-        return [
-            Section(
-                doc_id=doc_id,
-                author=author,
-                title=title,
-                source=path,
-                file_type=".djvu",
-                page=None,
-                section_type="bibliography",
-                text="\n".join(e["expanded"] for e in entries),
-                heading=None,
-                entries=entries,
-                extraction_mode="native"
-            )
-        ]
-
-    return [
-        Section(
+        return [Section(
             doc_id=doc_id,
             author=author,
             title=title,
             source=path,
             file_type=".djvu",
             page=None,
-            section_type="prose",
-            text=text,
+            section_type="bibliography",
+            entries=entries,
+            text="\n".join(e["expanded"] for e in entries),
             heading=None,
-            entries=None,
-            extraction_mode="native"
-        )
-    ]
+            quality_score=q,
+        )]
+
+    return [Section(
+        doc_id=doc_id,
+        author=author,
+        title=title,
+        source=path,
+        file_type=".djvu",
+        page=None,
+        section_type="prose",
+        text=text,
+        heading=None,
+        entries=None,
+        quality_score=q,
+    )]
 
 
-def read_document(path: str, author: str, title: str, token_counter: TokenCounter, extraction_mode: str = "auto") -> list[Section]:
+def read_document(
+    path: str,
+    author: str,
+    title: str,
+    token_counter: TokenCounter,
+) -> list[Section]:
     ext = Path(path).suffix.lower()
-
-    if ext == ".pdf":
-        cleaned_path = ensure_ocr_pdf(path)
-        return extract_pdf_epub_sections(cleaned_path, author, title, token_counter, extraction_mode="native")
-
-    if ext == ".epub":
-        return extract_pdf_epub_sections(path, author, title, token_counter, extraction_mode=extraction_mode)
-
-    if ext == ".djvu":
+    if ext in {".pdf", ".epub"}:
+        return extract_pdf_epub_sections(path, author, title, token_counter)
+    elif ext == ".djvu":
         return read_djvu_sections(path, author, title)
+    else:
+        raise ValueError(f"Unsupported file type: {ext}")
 
-    raise ValueError(f"Unsupported file type: {ext}")
 
+# ---------------------------------------------------------------------------
+# Chunk assembly
+# ---------------------------------------------------------------------------
 
 def sections_to_chunks(sections: list[Section], chunker: RecursiveChunker) -> list[Chunk]:
     chunks: list[Chunk] = []
@@ -754,8 +818,15 @@ def sections_to_chunks(sections: list[Section], chunker: RecursiveChunker) -> li
         if section.section_type == "bibliography" and section.entries:
             for entry in section.entries:
                 text = clean_prose(entry["expanded"])
+                text = repair_text(text)
+                q = score_text_quality(text)
+
+                if not is_good_text(text, min_score=0.35, min_words=6):
+                    reject_debug("reject_bib_chunk", text)
+                    continue
+
                 tokens = chunker.token_counter.count(text)
-                if tokens < chunker.min_chunk_tokens or looks_like_noise(text):
+                if tokens < 4:
                     continue
 
                 idx = per_doc_counter.get(section.doc_id, 0)
@@ -775,17 +846,24 @@ def sections_to_chunks(sections: list[Section], chunker: RecursiveChunker) -> li
                         section_heading=section.heading,
                         text=text,
                         token_count=tokens,
+                        quality_score=q,
                         bibliography_entry=entry,
-                        extraction_mode=section.extraction_mode,
                     )
                 )
             continue
 
         pieces = chunker.merge_small_chunks(chunker.chunk_text(section.text))
         for piece in pieces:
-            text = clean_prose(piece)
+            text = repair_text(piece)
+            text = clean_prose(text)
+            q = score_text_quality(text)
+
+            if not is_good_text(text, min_score=0.60, min_words=30):
+                reject_debug("reject_chunk", text)
+                continue
+
             tokens = chunker.token_counter.count(text)
-            if tokens < chunker.min_chunk_tokens or looks_like_noise(text):
+            if tokens < chunker.min_chunk_tokens:
                 continue
 
             idx = per_doc_counter.get(section.doc_id, 0)
@@ -805,7 +883,7 @@ def sections_to_chunks(sections: list[Section], chunker: RecursiveChunker) -> li
                     section_heading=section.heading,
                     text=text,
                     token_count=tokens,
-                    extraction_mode=section.extraction_mode,
+                    quality_score=q,
                 )
             )
 
@@ -821,13 +899,14 @@ def sections_to_chunks(sections: list[Section], chunker: RecursiveChunker) -> li
     return chunks
 
 
-def load_booklist(csv_path: str, limit: int | None = None) -> Iterable[tuple[str, str, str]]:
+def load_booklist(csv_path, limit=None):
     with open(csv_path, newline="", encoding="utf-8") as file:
         reader = csv.reader(file)
         for idx, row in enumerate(reader):
             if limit is not None and idx >= limit:
                 break
             if len(row) < 3:
+                print(f"skip_bad_row: line {idx} -> {row}")
                 continue
             yield row[0], row[2], row[1]
 
@@ -841,12 +920,11 @@ def write_jsonl(chunks: list[Chunk], out_path: str) -> None:
 def main():
     csv_path = "/media/russ/Shit/bookList.csv"
     out_path = "corpus.jsonl"
-    limit: int | None = 3
+
     target_tokens = 300
     max_tokens = 400
     overlap_tokens = 40
     min_chunk_tokens = 40
-    extraction_mode = "auto"  # auto | native | ocr
 
     token_counter = TokenCounter()
     chunker = RecursiveChunker(
@@ -856,24 +934,40 @@ def main():
         overlap_tokens=overlap_tokens,
         min_chunk_tokens=min_chunk_tokens,
     )
-
+    book_stats = []
     sections: list[Section] = []
-    for path, author, title in load_booklist(csv_path, limit=limit):
+    for path, author, title in load_booklist(csv_path):
         try:
-            sections.extend(read_document(path, author, title, token_counter, extraction_mode=extraction_mode))
+            secs = read_document(path, author, title, token_counter)
+            book_stats.append({
+                "path": path, "title": title,
+                "sections": len(secs),
+                "status": "ok" if secs else "zero_sections",
+            })
+            sections.extend(secs)
         except Exception as e:
+            book_stats.append({
+                "path": path, "title": title,
+                "sections": 0, "status": f"error: {e}",
+            })
             print("skip:", path, e)
 
-    chunks = sections_to_chunks(sections, chunker)
-    write_jsonl(chunks, out_path)
+    with open("ingest_report.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["path", "title", "sections", "status"])
+        writer.writeheader()
+        writer.writerows(book_stats)        
+
+        chunks = sections_to_chunks(sections, chunker)
+        write_jsonl(chunks, out_path)
 
     print(json.dumps({
         "sections": len(sections),
         "chunks": len(chunks),
         "output": out_path,
         "tokenizer": token_counter.encoding_name,
+        "target_tokens": target_tokens,
+        "max_tokens": max_tokens,
         "min_chunk_tokens": min_chunk_tokens,
-        "extraction_mode": extraction_mode,
     }, ensure_ascii=False))
 
 

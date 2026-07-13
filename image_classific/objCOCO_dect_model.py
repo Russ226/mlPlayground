@@ -26,8 +26,8 @@ TRAIN_SPLIT = "train[:32]"
 VAL_SPLIT = "train[32:64]"   # use a small validation slice until you confirm a real val split exists
 
 BATCH_SIZE = 4
-NUM_EPOCHS = 20
-LR = 0.005
+NUM_EPOCHS = 40
+LR = 0.00025
 NUM_WORKERS = 0
 num_classes = 81
 
@@ -189,7 +189,10 @@ def main():
     )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = get_model(num_classes=81).to(device)
+    classes = get_coco_classes(train_hf)
+    num_classes = len(classes)
+
+    model = get_model(num_classes=num_classes).to(device)
 
     optimizer = optim.SGD(
         model.parameters(),
@@ -200,11 +203,14 @@ def main():
 
     best_val_loss = float("inf")
 
+    optimizer = optim.SGD(model.parameters(), lr=0.0025, momentum=0.9, weight_decay=0.0005)
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=8, gamma=0.1)
+
     for epoch in range(NUM_EPOCHS):
         train_loss = train_one_epoch(model, train_loader, optimizer, device)
         val_loss = validate_one_epoch(model, val_loader, device)
         print(f"Epoch {epoch + 1}/{NUM_EPOCHS} train={train_loss:.4f} val={val_loss:.4f}")
-
+        scheduler.step()
         checkpoint = {
             "epoch": epoch + 1,
             "train_loss": train_loss,

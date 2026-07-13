@@ -1,2 +1,12 @@
 python pipeline/RAG/hybrid_retrieval.py build --corpus corpus.jsonl --out-dir pipeline/RAG/index
 python pipeline/RAG/hybrid_rerank_expand.py --index-dir pipeline/RAG/index --query "korea" --candidate-k 50 --rerank-top-k 10 --neighbor-window 2
+
+
+
+grep -c "^skip:" ingest.log
+grep -c "^reject_pdf_scanned" ingest.log
+grep "^skip:" ingest.log
+grep "^reject_pdf_scanned" ingest.log
+
+
+python pipeline/RAG/hybrid_rerank_expand.py --index-dir pipeline/RAG/index --query "ukraine ssr" --candidate-k 50 --rerank-top-k 10 --neighbor-window 2
