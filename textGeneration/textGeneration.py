@@ -24,6 +24,13 @@ def gen_text_simple_cached(model, idx, max_new_tokens, context_size=None, use_ca
     model.eval()
     ctx_len = context_size or model.pos_emb.num_embeddings
 
+    max_new_tokens = min(max_new_tokens, ctx_len - 1)
+    max_prompt_len = ctx_len - max_new_tokens
+
+    if idx.shape[1] > max_prompt_len:
+        print(f"[gen_text_simple_cached] Truncating prompt from {idx.shape[1]} to {max_prompt_len} tokens "f"to fit ctx_len={ctx_len} with max_new_tokens={max_new_tokens}")
+        idx = idx[:, -max_prompt_len:]
+
     with torch.inference_mode():
         if use_cache:
             model.reset_kv_cache()
@@ -60,6 +67,13 @@ def gen_text_beam(model, idx, max_new_tokens=80, beam_size=8, context_size=None,
     
     model.eval()
     ctx_len = context_size or model.pos_emb.num_embeddings
+
+    max_new_tokens = min(max_new_tokens, ctx_len - 1)
+    max_prompt_len = ctx_len - max_new_tokens
+
+    if idx.shape[1] > max_prompt_len:
+        print(f"[gen_text_simple_cached] Truncating prompt from {idx.shape[1]} to {max_prompt_len} tokens "f"to fit ctx_len={ctx_len} with max_new_tokens={max_new_tokens}")
+        idx = idx[:, -max_prompt_len:]
 
     beams = [{
         "tokens": idx.clone(),
@@ -130,6 +144,13 @@ def generate_text_nucleus_cached(model, idx, max_new_tokens, context_size=None, 
     
     model.eval()
     ctx_len = context_size or model.pos_emb.num_embeddings
+
+    max_new_tokens = min(max_new_tokens, ctx_len - 1)
+    max_prompt_len = ctx_len - max_new_tokens
+
+    if idx.shape[1] > max_prompt_len:
+        print(f"[gen_text_simple_cached] Truncating prompt from {idx.shape[1]} to {max_prompt_len} tokens "f"to fit ctx_len={ctx_len} with max_new_tokens={max_new_tokens}")
+        idx = idx[:, -max_prompt_len:]
     
     with torch.inference_mode():
         if use_cache:

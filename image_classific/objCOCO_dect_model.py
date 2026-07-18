@@ -1,12 +1,14 @@
+from pathlib import Path
 import os
 from PIL import Image
-
+import random
 import torch
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
 from torchvision.transforms import functional as F
 from torchvision.models.detection import fasterrcnn_resnet50_fpn
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
+from torchmetrics.detection.mean_ap import MeanAveragePrecision
 from PIL import Image, ImageDraw, ImageFont
 from huggingface_hub import login
 from datasets import load_dataset
@@ -22,12 +24,10 @@ if HF_READ_TOKEN is None:
 login(token=HF_READ_TOKEN)
 
 HF_DATASET = "jxu124/objects365"
-TRAIN_SPLIT = "train[:32]"
-VAL_SPLIT = "train[32:64]"   # use a small validation slice until you confirm a real val split exists
 
 BATCH_SIZE = 4
 NUM_EPOCHS = 40
-LR = 0.00025
+LR = 0.01
 NUM_WORKERS = 0
 num_classes = 81
 
@@ -38,8 +38,9 @@ def collate_fn(batch):
 
 
 class HfCocoDataset(Dataset):
-    def __init__(self, hf_split):
+    def __init__(self, hf_split, train=True):
         self.ds = hf_split
+        self.train = train  
 
     def __len__(self):
         return len(self.ds)
@@ -86,6 +87,14 @@ class HfCocoDataset(Dataset):
             "iscrowd": iscrowd,
         }
 
+        if self.train and random.random() < 0.5:
+            width = image.width
+            image = image.transpose(Image.FLIP_LEFT_RIGHT)
+            if len(boxes) > 0:
+                boxes = target["boxes"].clone()
+                boxes[:, [0, 2]] = width - boxes[:, [2, 0]]
+                target["boxes"] = boxes
+
         image = F.to_tensor(image)
         return image, target
 
@@ -119,8 +128,15 @@ def get_coco_classes(hf_split):
     names = hf_split.features["objects"]["category"].feature.names
     return ["__background__"] + list(names)
 
-def get_model(num_classes):
-    model = fasterrcnn_resnet50_fpn(weights="DEFAULT")
+def get_model(num_classes, trainable_backbone_layers=3,
+              box_score_thresh=0.05, box_nms_thresh=0.3, box_detections_per_img=100):
+    model = fasterrcnn_resnet50_fpn(
+        weights="DEFAULT",
+        trainable_backbone_layers=trainable_backbone_layers,
+        box_score_thresh=box_score_thresh,   # keep low during training/eval, filter later yourself
+        box_nms_thresh=box_nms_thresh,       # lower = more aggressive duplicate removal (IoU threshold)
+        box_detections_per_img=box_detections_per_img,
+    )
     in_features = model.roi_heads.box_predictor.cls_score.in_features
     model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
     return model
@@ -139,6 +155,7 @@ def train_one_epoch(model, loader, optimizer, device):
 
         optimizer.zero_grad()
         losses.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)  
         optimizer.step()
 
         total_loss += losses.item()
@@ -162,12 +179,42 @@ def validate_one_epoch(model, loader, device):
 
     return total_loss / max(len(loader), 1)
 
-def main():
-    train_hf = load_dataset("detection-datasets/coco", split="train[:10000]")
-    val_hf = load_dataset("detection-datasets/coco", split="val[:5000]")
+def evaluate_detections(model, loader, device, score_threshold=0.5):
+    model.eval()
+    metric = MeanAveragePrecision(box_format="xyxy", iou_type="bbox")
+    metric.to(device)
 
-    train_dataset = HfCocoDataset(train_hf)
-    val_dataset = HfCocoDataset(val_hf)
+    with torch.no_grad():
+        for images, targets in loader:
+            images = [img.to(device) for img in images]
+            outputs = model(images)
+
+            preds = []
+            for out in outputs:
+                keep = out["scores"] >= score_threshold
+                preds.append({
+                    "boxes": out["boxes"][keep],
+                    "scores": out["scores"][keep],
+                    "labels": out["labels"][keep],
+                })
+
+            gts = [{
+                "boxes": t["boxes"].to(device),
+                "labels": t["labels"].to(device),
+            } for t in targets]
+
+            metric.update(preds, gts)
+
+    results = metric.compute()
+    print(f"mAP: {results['map']:.4f}, mAP@0.5: {results['map_50']:.4f}, "f"mAR@100: {results['mar_100']:.4f}")
+    return results
+
+def main():
+    train_hf = load_dataset("detection-datasets/coco", split="train")
+    val_hf = load_dataset("detection-datasets/coco", split="val")
+
+    train_dataset = HfCocoDataset(train_hf, train=True)
+    val_dataset = HfCocoDataset(val_hf, train=False)
 
     classes = get_coco_classes(train_hf)
     num_classes = len(classes)
@@ -193,22 +240,33 @@ def main():
     num_classes = len(classes)
 
     model = get_model(num_classes=num_classes).to(device)
+    optimizer = optim.SGD(model.parameters(), lr=LR, momentum=0.9, weight_decay=0.0005)
 
-    optimizer = optim.SGD(
-        model.parameters(),
-        lr=LR,
-        momentum=0.9,
-        weight_decay=0.0005,
-    )
 
+    checkpoint_path = Path(last_checkpoint_path)
+    checkpoint = None
+    start_epoch = 0
     best_val_loss = float("inf")
 
-    optimizer = optim.SGD(model.parameters(), lr=0.0025, momentum=0.9, weight_decay=0.0005)
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=8, gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=15, gamma=0.1)
 
-    for epoch in range(NUM_EPOCHS):
+    if checkpoint_path.is_file():
+        print("found checkpoint")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        if "scheduler_state_dict" in checkpoint:
+            scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+        start_epoch = checkpoint.get("epoch", 0)
+        best_val_loss = checkpoint.get("best_val_loss", float("inf"))
+
+    remaining_epochs = NUM_EPOCHS - start_epoch
+    print(f"{remaining_epochs} epochs to go")
+
+    for epoch in range(start_epoch, NUM_EPOCHS):
         train_loss = train_one_epoch(model, train_loader, optimizer, device)
         val_loss = validate_one_epoch(model, val_loader, device)
+        evaluate_detections(model, val_loader, device, score_threshold=0.5)
         print(f"Epoch {epoch + 1}/{NUM_EPOCHS} train={train_loss:.4f} val={val_loss:.4f}")
         scheduler.step()
         checkpoint = {
@@ -302,6 +360,9 @@ def test():
     print("trying one batch...")
     images, targets = next(iter(train_loader))
     print("got first batch:", len(images))
+
+
+
 if __name__ == "__main__":
     main()
     testImage()
