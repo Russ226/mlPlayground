@@ -1,0 +1,123 @@
+
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/ED: 75.94 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire on a road. The road was built in 1943 by a railway station of the former S.T. S. W. C. W.C. and was listed on the National Register of Historic Places in 1988.
+
+The building was listed on the National Register of Historic Places in 1992.
+
+The building was listed on the National Register of Historic Places in 2006. It is a contributing site of a single-runed building.
+
+The building is located in the National Register of Historic Places.
+
+It was listed on the National Register of Historic Places in 2012. The listing
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CH: 76.28 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire from the road. The car was built on the road and the "W" was used as a new track from the "WY" and "W" (the "WY" and the "Forde" and the "R" and "C.W". The "W.R.W.A." was the first broadcast on the "Billboard" 200 in the UK.
+
+The "W.W" was originally written in the "R.A.A" (1918) and the "D.A." (1936), the "W
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BT: 74.81 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the water.
+
+The river is located at the junction of the village of the park.
+
+The park is a small town and village of the former village of the former city of the former village of the town of the town of the town of Chândon. It is located in the village of the former parish of the former city of the village of the village of the village of Chöndon, which is located on the west of the town of the city of the village of the village of Chöndez. The park is the site for the town of the
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EL: 57.87 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is the largest part of the city's history.
+
+The main entrance is a list of the National Register of Historic Places in the United States. The house is a two-part-story, a house, a building, a building on the National Register of Historic Places in the United States. The building is a building on the National Register of Historic Places in the National Register of Historic Places in the United States.
+
+The house is a building on the National Register of Historic Places in 1847. It is located on the National Register of Historic Places in the United States on a new
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DH: 74.91 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and a single side of the upper jaw, which is a single-story-shaped-story-story-story single and two-story-one-century, a single-half-half-half-shaped, with a single-story-side-shaped.
+
+The single-inch single-season single, "Alfred" was a single-track single from the album, which was released in April 2009, and was re-released on the "Billboard" Top 40, the United States. The album was released on the UK Singles Chart, which was released on
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BW: 73.04 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The car is located at the ground and is located on the shore of the ground of the ground. The car is located in the north-west of the sea level. The main road, which was built to the east of the bridge. The road is located on the east side of the shore, the main entrance, and the river is located on the shore of the island of the river.
+
+The bridge is a large part of the river. The river is located on the east side of the island. It is located on the west side of the river and lies about the north of
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AG: 75.66 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is the most important source of "the most famous people of the people who had been in the war of the war" and "southern the people of the people who had to come from the people."
+
+The first post office was the first post office, in the 1880s. In the 1960s, the population was 1,943 at the 2000 census. The population density was 4,939.6 people per square mile (0.3/km). There were 2,534 housing units, of which 2,965 (80.2/mi). The
+
+==================================================
+                      END GPT150M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BN: 76.67 minsMax memory allocated: 14.66 GB
+
+
+
+==================================================
+                      GPT150M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire on the river. The station is a small town of a village and is the main town of the former village of Huntingdon, which was built in 1868. It is the first in the village in the village of Huntingdon.
+
+The village was built on 1 May 1812. The town was the name of "Bor" in the "Hipur" and "Babur" in 1885. It was built in 1892 by a local government, the town of St. Louis. It was opened on 15 July 1877, by the name of the name "
+
+==================================================
+                      END GPT150M
+==================================================

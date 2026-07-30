@@ -194,12 +194,7 @@ def collect_page_blocks(page, page_num: int) -> list[RawBlock]:
 # Document readers
 # ---------------------------------------------------------------------------
 
-def extract_pdf_epub_sections(
-    path: str,
-    author: str,
-    title: str,
-    token_counter: TokenCounter,
-) -> list[Section]:
+def extract_pdf_epub_sections( path: str, author: str, title: str, token_counter: TokenCounter) -> list[Section]:
     sections: list[Section] = []
     doc_id = make_doc_id(path, author, title)
     doc = pymupdf.open(path)
@@ -208,8 +203,10 @@ def extract_pdf_epub_sections(
         if Path(path).suffix.lower() == ".pdf":
             reject, info = reject_scanned_pdf(doc)
             if reject:
-                print("reject_pdf_scanned", path, json.dumps(info))
-                return []
+                print("ocr_pdf_scanned", path, json.dumps(info))
+                from ocr_reader import ocr_pdf_to_markdown, ocr_text_to_sections
+                ocr_doc = ocr_pdf_to_markdown(path)
+                return ocr_text_to_sections(path, author, title, ocr_doc)
 
         raw_blocks: list[RawBlock] = []
         for i, page in enumerate(doc):

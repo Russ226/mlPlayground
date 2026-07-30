@@ -75,7 +75,7 @@ GPT_CONFIG_150M = {
 
 GPT_CONFIG_411M = {
     "vocab_size": tokenizer.n_vocab,
-    "context_length": 256,
+    "context_length": 128,
     "emb_dim": 1280,
     "n_heads": 16,
     "n_layers": 16,

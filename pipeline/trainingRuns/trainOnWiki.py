@@ -6,10 +6,11 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from pathlib import Path
 import torch
 import time
+import random
 from gptModel import GPTModel
 from constants import EOT, EOS_ID, TRAINING_BASE_PATH, WIKI_PATH, tokenizer, create_log_checkpoint_path, concatFileContent, createSetForLoaderWiki
 from dataSetLoader import loadData
-from config import GPT_CONFIG_100M_S, GPT_CONFIG_100M, GPT_CONFIG, GPT_CONFIG_150M
+from config import GPT_CONFIG_100M_S, GPT_CONFIG_100M, GPT_CONFIG, GPT_CONFIG_150M, GPT_CONFIG_411M
 from modelTrainer import train_model
 from textGeneration.textGeneration import gen_text_simple_cached
 from logTraining import log_training_run, log_text_gen
@@ -102,7 +103,7 @@ def main():
 def createNewModel(config, name):
     wiki_path = f"{TRAINING_BASE_PATH}{WIKI_PATH}"
     subdirectories = [x.name for x in Path(wiki_path).iterdir() if x.is_dir()]
-    subdirectories = subdirectories[:30]
+    subdirectories = random.sample(subdirectories, 50)
     save_path, logfile = create_log_checkpoint_path(name)
 
     for subdir in subdirectories:
@@ -161,5 +162,5 @@ if __name__ == "__main__":
     names = ["GPT27", "GPT100M", "GPT150M"]
     configs = [GPT_CONFIG, GPT_CONFIG_100M, GPT_CONFIG_150M]
     
-    for i in range(1, len(names)):
-        createNewModel(configs[i], names[i])
+    createNewModel(GPT_CONFIG_411M, "GPT_CONFIG_411M")
+       

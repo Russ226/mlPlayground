@@ -1,0 +1,19 @@
+
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CN: 86.15 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The main lake is the largest in which the village is located in the city.
+
+
+
+The village is located at the south-west of the village of the neighbourhood of the neighbourhood. The village is bounded on the east and east by the east and the east. The park is located on the west by the south. It has a population of . The village has two living in the neighbourhood.
+
+The village was built in the village of Calgary and is part of the neighbourhood of Calgary in the neighbourhood. The park is named after a small, and it is the largest park in the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
