@@ -17,3 +17,771 @@ The village was built in the village of Calgary and is part of the neighbourhood
 ==================================================
                       END GPT_CONFIG_411M
 ==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CL: 97.13 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and a new station on the west of the west side of the south side of the south of the city of the south.
+
+The station is the main building of the village of the city of the village of the north of the village and the north of the south, the south of the north of the north. The town is the main site of the north of the town and the village of the village of Mount Dor, and is located in a village of the village of about west. The village of the village was built to the south of the town of the village of the south, which
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AC: 78.22 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, the "P. robust" of a "P. robustus". The "P. robustus" was the first to the "T. robustus" of the "P. robustus". In the late 19th century, the word "P. robustus" was first used in the 19th century, but was first used in the 16th century AD BC. The "P. robustus" was a popular in the 19th century BC, and was used in the "T. robustus" and was used in English as a "T. robustus" in the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EB: 83.20 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The main line is to be a long-story, and the roof of the main bridge, the roof is . The bridge is the first of the original bridge is in the west.
+
+The bridge is a small-lane building. The station is located at the intersection of the road, and is located on the west side of the west side of the south. The station is located at the east of the west, and has been a small bridge of the west, the main entrance and the west. The route is the terminus and the west, the east-west, the southern
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BI: 81.19 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the other species of the species of the "A" are the "P" of the "P" (also known as the word "B. "P.e. c.g.g., the" (e.g.e., "P.g., a" (e. "B.g., the "P.g.g. c.g.g.e.g. "B. "T.g.g. "P.g.g. s." (e.g. c.g. "T" (e.g
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DP: 82.63 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, and the top of the top two to a half of the top two-day line. The two-story-floor windows on the top. The main facade is a wooden, which has a porch with a brick-story roof. The roof is a brick, a stone, a wooden brick, a stone-piece, with a brick roof, with a brick-story roof. The roof is a stone, and a stone, a stone-story stone-story stone-story roof, and a brick. The stone is a brick, a brick and the roof on the front side of
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BR: 81.60 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire-up and a long-term system. The aircraft is a small-floor-powered air-based service on the floor of the airfield, which is a bus service to the road, and the road is located on the road to the west side of the west. In this area, the railway station was opened in the late 1990s.
+
+The station is a bus station in the WSU, which operated in 1885, the WISW Railway Railway, a WISC. The station is located on the site of the R&D-TV.
+
+The station
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CS: 82.46 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the river. The station is unattended and has a wide range of . The station is owned by the station, which is owned by the KGJ, and is owned by the station.
+
+The station was used as the first railway station in March 1999, when the station was opened in March 1996, it was used as a station in Wight. It was opened in March 2007.
+
+The station is unattended, with an average of , of which (boarding passengers from the KGGJ) in the station. It is the largest railway station. The station is
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BM: 81.42 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the "Billboard" Hot 100 chart (which is also known as the "The Ring of the Morning" (the "The New York Times) in which the line was "the worst" and was used for the first series.
+
+In the late 1980s, the game was released in the UK. It was a series of the game "The Guardian" and "The Times of the Year" (1977) which is the "the game of the game's "The New York Times" (1951), "The New York Times" (1889), and the "B
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CD: 86.83 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the airfield.
+
+The airport is the first station in the United States.
+
+
+
+
+
+
+
+
+
+The station is the only part of the two-year-lane and three main stations in the late 1990s and is a major-level station on the airfield. It is the first and the station's first floor of the station's first station on the line, and is the only one of the two stations. It is the first of the station on the airfield and was the first station on the airfield.
+
+The station is the last station in the late
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BA: 81.15 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the first corner of the first corner. It was the only race of the race of the first time, and the last driver was the last race of the race of the race, with the first time.
+
+In the race, the race was a Formula One motor race held at the start of the race and the race of the season. It was the last race of the season, the first time, and the race was the second race of the race. It was the first race of the race, and the race was the last race of the race of the race, and the race
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CZ: 84.86 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire in the river. The park has a capacity of .
+
+The park is located in the city of Baja, in north-eastern Burkina Faso and north-western Burkina Faso.
+
+<br>
+
+Kieciec is located at the intersection of Gmina Wława, Kuyavian-Pomeranian Voivodeship, and north-east of Golub-Pomeranian Voivodeship.
+
+<br>
+
+<br>
+
+Sieściecnoń County
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AP: 82.22 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and north of the south side of South Korea. The town is the first town of the town in the town. The town was a town in the town of the area of the town in the early 19th century, with a town centre of the town centre. The town was the capital of Stirling, the town in the 19th century. It is the first town of the town.
+
+The town's town was founded in 1564 and the name was a town of the parish in 1564. The town is home to the town in the town, the town's name is a
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DG: 82.90 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is a small-scale watercourse with a long-scale, with a high-speed and a long-scale, and the outer edge of a high-scale and a high-scale, with a high-speed, with the rear-scale-speed matching. The two-speed-speed and a high-quality, the tail is a high-scale, a high-scale-speed, and is a very small-speed-speed, with the tail-brown, and is not the same as a single-foot, and a more-foot, with a smaller-speed
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BO: 80.77 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and has been the most important of the "the most important way of the world".
+
+The "The New York Times" is a member of the "Billboard" of the "The New York Times", "The New York Times", and "The New York Times", "The New York Times", "Billboard" and "The New Year".
+
+The first "Armored" was released in March 1997, and was re-released on the "Billboard" 200 "Billboard" Hot 100. The film was released in November 2005 and was released in November 2005.
+
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AE: 77.83 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, which is also called the "S-D-D-M-D-M-Din-D" (G-D-ray) and the "S" (G-ray) and "G-G-ray" (G-D-D-D-M-ray-in-in-D-G-D-wing).
+
+The main-scale "S" (also called "D-D-D-D-D-G-R-G-D-D-M-M" is the main source of the "S-
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AU: 79.86 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is the only one of the most popular.
+
+In the first, the second generation of the game's "T" was released on "Billboard" and "The Big" on October 2. The album was released on the album, released on January 31, 2012, and was released on the soundtrack. The first single, which was released on January 31, 2004.
+
+"The Big" is the third studio album, which was released in the UK charts. "The Big Idol" was released on a single track, released on the album "The Big Brother".
+
+
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EA: 83.92 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the road to the west side of the town of the north of the north.
+
+
+
+
+Airderium
+
+Aboriginalus is a species of moth of the family Hepialidae. It is found in South Australia. It is found in the genus "Lamoria". The forewings is found in South Africa.
+
+The shell is found in the genus "L. ". The ground color of the forewings is found in the genus "Pamus". The forewings is dark grey. The ground color of the forewings is . The ground
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CV: 98.74 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, but the first time is to be a lot of the line.
+
+The first line was a long-up, and the line of the line was completed. The first line was in a row, but the first time was completed in the first quarter. The Packers had a pass to pull the ball to drive, and the Chargers was forced to punt. The Chargers were forced to punt in the second possession of the second half of the season. The next possession, they were forced to punt, and they were forced to pull up to the second quarter of the season. In the final quarter
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BJ: 80.56 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is the main line.
+
+The nearest of the village has an elevation of the municipality of the municipality of the municipality of the province of the municipality. The municipality of the municipality has a total land area of 1,000 visitors.
+
+The population of the total area is bounded on the east of Poblacion, on the east side of the municipality.
+
+The municipality has a total land area of constituting, and some of the total area.
+
+It is located in the municipality of Pampanga and the municipality of San Jose.
+
+In the 2020 census,
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AA: 76.81 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the water.
+
+The water-dependent combustion of the water-dread, is a small number of water.
+
+The most common buzzard is the most common example of the "N"-clide is a mixture of . The acid is the "n"-nought, and is the "b". It is also used in the form of the "D". "Apatosaurus" is the most common in the form of the carbonate and the water.
+
+The carbonate of the "H"-cogen is a form of the "K" of the "
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CF: 81.21 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, with a water line, which can be accessed by a small and a large-shaped bridge. The route is located at the entrance. The road passes into the town of St. Mary and is a Grade km north of the north. The route passes into the town of the east and the route to the east, and intersects the south, the highway intersects. The route intersects the north, intersects, and the east, intersects the east, and the east and the west, the route is a route to the southwest of the town of St. Mary and the east
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DK: 81.96 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The first is a single-story, with a single-story-floor. The main entrance has a large number of small-storey, a black-shaped, a single-sided and a black marble, and a black yellow, with a yellowish-shaped, and a gabled, with an average yellowish-shaped gable. The fruit contains a single-story, and a yellow, yellow-shaped and a rounded patch and a rounded. The inner surface of the cap is yellow, and a yellowish with a yellow-brown with a yellow-shaped patch and a
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BW: 80.92 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire.
+
+The station was first built in the station. The station was built in March, and was opened on March 24, 2006, as the station was opened on September 1, 2009, at the station. The station was originally opened in July, at the station in the same time. The station was originally opened in the late 20th century, and was built in the same month after its first release of the station.
+
+The station is the home station on the station. It was opened on the line of WTV. It was built in the station in the station.
+
+
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DS: 82.40 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, the front of the line of the line is a window of the leaf. The mine has the underside of an elongated blotch. The mine is a small, and is topped by a leaf, a leaf-shaped. The mine is covered with an elongish and is a wide, and has a small, a window of a leaf, with a leaf-shaped and a single. The leaf is a single, and is a single-shaped, with two window windows. The mine is a small, and is a small, oval.
+
+The river is a railway-shaped,
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AX: 80.77 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the other side of the rear.
+
+The car was a very low-wheel drive of the rear-wheel drive in the rear-line. It was also a rear-wheel drive, with a large rear-wheel drive. The front drive was the only model of the engine, with a four-wheel drive, a rear, and a rear-wheel-wheel drive, the rear-wheel drive. The rear-wheel drive engine was designed in the rear-wheel drive, and was the only option was the front-wheel drive.
+
+The design was designed to be the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AO: 79.84 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, but the two sides of the car, and the two are not only the same. The road is now used in the road to the road between the bridge and the Aichi River to the Aichi road, which opened in the road to the south of the A5. The road is located at the south of the junction, and southwards to the south-east of A38 and south of the A38. The A6 is the road between the M6, the road, and the A5 passes through the A38.
+
+The road passes through the A9, which
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DR: 88.00 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The first line of the line is a two-story, with a two-story roof. The first floor is one of three main line. The main structure of the tower was built in 1873, the first building is the building is a brick building in the original building, and is now a gable-story. The building is a gable-style structure. The building is a two-story brick building, and a gable roof, with the building is a rectangular roof. The roof is a wide gable-shaped, and has a wide, a gabled gable
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BL: 85.02 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The station was originally built in the mid-1990s and the station's "KK".
+
+The station is a station in the KFAN, and the KW-KBN-DT-TV. The station is a station in the station's first station, with the station's transmitter station, the station's largest station, the KTV's KK-DT-DT, the station, and the KTV's transmitter, which is a major station in the United States, with its first-owned news stations on the station.
+
+The station is located on the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BX: 83.81 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, and the road, which is now known as the "K" in the village of Köpp, a town of the village in Kōwig-Holt. The village was built in the village of Kōh in 1894, in 1864. The village lies in the village of Köori, and is a small village in Kütuct. The river is located in the village of the village of Küsum. It is situated in the village of the village of Kök. The lake lies about the village of the village of the village of the village
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BK: 80.85 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, which is the only one of the most popular and the most important species.
+
+In the late 19th century, the species of the population was estimated to be found in the world. The first species of the species was also known as the "S. mm" ("E. a"), the name of the "H. a" ("A. a" in the "muc" and "C. m" in the "A. m. a" (; "A. " ("E. mm" and "A. 
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AJ: 80.65 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the bottom of the sea of the river. The river is located at a small area of , with two main islands, the largest city of the city of the population has increased by the population of the municipality and the population of the population density is and a vote of the 422 municipalities of the municipality. The area is the village of the village of the village of Appeal, with a population density of 8,775 residents,346,045.
+
+The municipal council of the municipality of Ørfal is located in the Diocese of the province. The municipality is and its population of �
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DV: 81.67 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, and are the first floor of a single-order, a series of a series of a single-player, and is used to be a series of a single-order, which is also used by the "t" or "t" by the "t" of the "d" of the "t".
+
+The first of the "t" was the first of the second and "tambon" in the first round of the first round, and the game was released by the "The Great Fire" and "The New York Times". The series was released by the New
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EH: 82.54 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. It is located at the western end of the western part of the town, and is the oldest surviving surviving surviving part of the city of the village of the village of São Paulo, in the south-eastern part of Kermansh.
+
+The district is the village of Kolkópez.
+
+The village of the village is the village of Káríquez, and the villages of the villages of São Paulo. The village is located in the village of the Kánde, in the village of Krakówówara, and the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EE: 83.24 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The track was released from the National Register on November 7, 2013 by the American singer-songwriter, released in the United Kingdom. The song was released by American rapper R. Jones.
+
+"My Me" received the song "The Guardian" on October 22, 2013, and was nominated for Best New Year.
+
+On October 18, 2013, the band released their first single, "The Guardian" on the US "Billboard" Hot Country Albums Top Country. The album was released on October 18, 2013.
+
+On February 7, 2013, the music video
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BU: 91.08 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the other side of the road. The station is the only station in the area.
+
+The railway station is the site of the station, and the station is a railway station.
+
+The main railway station is now the main station in the late 1970s.
+
+In the early 1990, the station was renovated the construction of the station's original station.
+
+The station was built by the station in the 1970s, when the station was built from the new line, the station was opened to the station, the station was renovated.
+
+In the late 1980s,
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EF: 102.94 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, with a small wing and a small wing of . The rear is a small-shaped yellow-shaped rear-shaped rear-shaped rear-shaped rear wing with a yellow-shaped rear wing. The tail is a small-shaped-shaped-like star with a long-shaped yellow, with an ornamental with a long-shaped yellow, and a yellow-shaped fin. The rear is a yellow-shaped yellow-shaped rear with a long yellow-shaped rear with an elevation.
+
+The main rotor is a large tiling of . The body is yellow and yellow and yellow with
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AW: 79.78 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the airway. The main engine was built on the rear-wheel and was a long-speed vehicle. The first flight was the only aircraft was the first aircraft was a Chrysler-wheel engine was a modified car engine, and was a car, with a long and a long, the first prototype of the aircraft, and was the first time of the car.
+
+The first prototype was built on the first time in the late 1980s and early 1970s, and the company had a small-wheel-wheel-speed vehicle in the late 1960s.
+
+The first-generation
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DO: 82.58 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire on the front side. The outer lip is narrow and narrow. The siphonal canal is thin, narrow, with a very short, wide, deep, deep-brown, and the outer lip is distinct, and a little recurved.
+
+This marine species occurs off Japan and off the Philippines.
+
+
+
+Fusus
+
+Fusus is a species of sea snail, a marine gastropod mollusk in the family Conidae, the spindle snails and their allies.
+
+Fusususususus granulatus
+
+Fusus
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AF: 79.77 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, and the body of the Sun is the most common.
+
+In the "The Life" (1953), the "The Wandic of the Sun", is the most common in the form of a "n" or "m" or "m. It is used to have been used to be used by the "b" and the "n"--dimensional "n" and the "B-Men" (1956) which was also used as the "A" in the "D" and the "Dune" (1956), which is used to be the first
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BS: 81.68 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The original two-speed bus line is a small route from the North Eastern Line, with the main route to the west of St. Petersburg. The road runs through the south of the west of the north side of the east side of the west of St. Mary.
+
+The highway is the main route of the east of the former highway in the north, and the west side of the east of the east and is a part of the east side of the river. A small highway of the route of SR SR SR 6 is the highway highway of the highway highway, and
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CO: 82.85 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, and a mirror is the second-lived. It is the second of the second-person fin, the third-largest "P. sola" (the first of which was a "m. grega" (a.e. "m. fencers" and is a "m. oros" and "B. f. f. f. f. f. f. f.sp. niga", and "C. f. f. om". It is not a long length of the island.
+
+The "K. capsici" is the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CA: 82.96 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. It was originally used for the first time in the early 20th century and the first time of the British.
+
+"Fom" was founded in 1866.
+
+"F. p. 1 1" was first published in 1891. "A. subt. subspha of the "Banksia" was originally published in the 18th and was first published by the first of the "B. hook". The name "Banksia" was first described as "Banksia", and "Banksia" in 1866
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CH: 84.50 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. It is the main line of the road passes through the road, and passes from the road passes to the east. The road passes through a junction with the A8 road, which enters the A360, which enters the A168 and passes through the A168west.
+
+The A168 road passes through the A8 to the A8 and passes through the A8. The road passes south to the A7 and passes west. The route enters the road passes the junction, and passes through a junction. The A8 enters the A168 junction at the junction, and the junction with
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DU: 84.57 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and has been used for a large-scale black black-scale, with a black white white brown, with a black white dome. The white black-wing underside is the main building in the city, in the city of South Africa.
+
+The church is located near the south of the river, and is in the west of the south of the river, and has an area of , and is in the north. It is in the village of the village of the river and the river, in the north of the river.
+
+It is located at the north of the south of the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/EK: 82.83 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and the main line is the largest and the main road in the country. The station has the largest of its products and the largest areas of the largest areas of the country's most important area of the country.
+
+The railway station is located in the village of the village, which is the only part of the city of the city of the city.
+
+
+
+The village is located in the district of the district of the district of Pristina. The area of the village is a part of the village of the district of the village of the district of the municipality of the district of the
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/DX: 82.49 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire. The dam is a small-storey, a small square-framed fuselage, with a single fuselage and a two-storey tail, a two-headed fuselage. A square, a small, and an upper-storey is a small town with a two-storea. The fuselage is a single-wheeler and a small-story tail.
+
+The wingspan is a single-wheeler, with the fuselage. It is a single-wing-story sandstone. It is a single-story sandstone-wing-framed and
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/AI: 81.20 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire and is not an important source of a single-style, and the other is not a very rare example of the same color.
+
+The mainstay of the wheel is the first of the second-century "a" in the United States. It is the only way to the top of the world's mainstay, which is the only way from the word "p", meaning that it is the most popular place of the world's history of a person, and the latter is not a person's only person's degree or an individual.
+
+The first-known group of the "S
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/CJ: 81.29 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire.
+
+The "K" was a "B" and "B" and "B" in the late 20th centuries, and "K" is a "B"-" in the "K" of the "R" (or the "K"-" (where "B" and "K" is a "B" and "m" in the "B" (the most famous "Kū" ("B") is an important part of the "K" (where "E" (where the "B" (or "E"-" (or "R" and
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================
+Time to finish /media/russ/Shit/LLMTraining/fullEnglish/BC: 80.00 minsMax memory allocated: 15.79 GB
+
+
+
+==================================================
+                      GPT_CONFIG_411M
+==================================================
+Input text: The car is on fireOutput text_simple_cached text: The car is on fire, with a large number of, and a single-speed-time-time single-time single-up, and a single-track-time double.
+
+In the late 1980s, the company's first-length single, the first "New York" has been used by the "The New York" and "The New York" and was released.
+
+In the late 1980s, "The New York", "In", "The New York", "The Dream", was the first album by the band. In the UK, "The New York Times", the song was
+
+==================================================
+                      END GPT_CONFIG_411M
+==================================================

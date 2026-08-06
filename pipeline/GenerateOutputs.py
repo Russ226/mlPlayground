@@ -85,7 +85,7 @@ def generate_text():
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    start_context = "the korean war started when"
+    start_context = "Ventians in the black sea"
     encoded = tokenizer.encode(start_context, allowed_special={EOT})
     encoded_tensor = torch.tensor(encoded, dtype=torch.long).unsqueeze(0)
 
@@ -107,7 +107,7 @@ def generate_rag_text():
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    start_context = "the korean war started when"
+    start_context = "Ventians in the black sea"
     encoded = tokenizer.encode(start_context, allowed_special={EOT})
     encoded_tensor = torch.tensor(encoded, dtype=torch.long).unsqueeze(0)
 
@@ -134,7 +134,7 @@ def chunk_and_summarize_text():
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    start_context = "the korean war started when"
+    start_context = "Ventians in the black sea"
     encoded = tokenizer.encode(start_context, allowed_special={EOT})
     encoded_tensor = torch.tensor(encoded, dtype=torch.long).unsqueeze(0)
 

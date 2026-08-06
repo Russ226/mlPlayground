@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 from sentence_transformers import CrossEncoder
-from .hybrid_retrieval import HybridIndex
+from hybrid_retrieval import HybridIndex
 
 
 @dataclass
