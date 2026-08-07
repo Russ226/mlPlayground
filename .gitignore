@@ -12,4 +12,4 @@ corpus.jsonl
 test_output.jpg
 ingest.log
 ingest_report.csv
-
+apiLayer/server/out/*

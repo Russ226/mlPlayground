@@ -20,13 +20,13 @@ crow::json::wvalue FileModel::toJson() const
 DirReader::DirReader(std::string path)
 {
     // check if dir exists
-    base_dir = std::shared_ptr<std::filesystem::path>(path);
+    base_dir = std::make_shared<std::filesystem::path>(std::move(path));
 }
 
 std::vector<FileModel> DirReader::getAllDirs()
 {
     std::vector<FileModel> dir_list;
-    for (const auto &entry : std::filesystem::recursive_directory_iterator(base_dir))
+    for (const auto &entry : std::filesystem::recursive_directory_iterator(*base_dir))
     {
         if (entry.is_directory())
         {
@@ -40,11 +40,11 @@ std::vector<FileModel> DirReader::getAllDirs()
 std::vector<FileModel> DirReader::getAllFiles()
 {
     std::vector<FileModel> file_list;
-    for (const auto &entry : std::filesystem::recursive_directory_iterator(base_dir))
+    for (const auto &entry : std::filesystem::recursive_directory_iterator(*base_dir))
     {
         if (entry.is_regular_file())
         {
-            file_list.push_back(FileModel(entry.path().string(), false, entry.extension().string()));
+            file_list.push_back(FileModel(entry.path().string(), false, entry.path().extension().string()));
         }
     }
 
