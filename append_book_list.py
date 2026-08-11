@@ -33,7 +33,7 @@ def load_existing_paths(csv_path: Path) -> set[str]:
     if not csv_path.exists():
         return existing
 
-    with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+    with csv_path.open("r", encoding="utf-8-sig", errors="surrogateescape", newline="") as f:
         for row in csv.reader(f):
             if row and row[0].strip():
                 existing.add(path_key(row[0].strip(), csv_path.parent))
@@ -108,5 +108,5 @@ if __name__ == "__main__":
     main()
 
 #python append_book_list.py
-#/media/russ/Shit/Books /media/russ/Shit/bookList.csv
-#/media/russ/Shit/des_books /media/russ/Shit/bookList.csv
+#python append_book_list.py /media/russ/Shit/Books /home/russ/Desktop/bookList.csv
+#python append_book_list.py /media/russ/Shit/des_books /home/russ/Desktop/bookList.csv
