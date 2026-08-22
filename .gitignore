@@ -15,3 +15,4 @@ ingest_report.csv
 apiLayer/server/out/*
 cache_sdxl_lora/*
 output_sdxl_lora/*
+*.png
