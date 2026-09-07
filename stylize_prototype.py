@@ -23,19 +23,19 @@ pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
 pipe.load_lora_weights("./output_sdxl_lora/final", weight_name="adapter_model.safetensors")
 
 # 3. Prepare inputs
-photo = Image.open("/home/russ/Downloads/GQV5TTR76YI6RFQBTHKUNPXYAY.jpg").convert("RGB").resize((512, 512))
+photo = Image.open("/home/russ/Downloads/9-11-moved-them-most-01.webp").convert("RGB").resize((512, 512))
 depth_map = MidasDetector.from_pretrained("lllyasviel/Annotators")(photo)
 
 # 4. One call = the whole pipeline
 result = pipe(
-    prompt="cubist painting, fragmented geometric planes, multiple viewpoints, ochre and umber palette, <your_trigger_word>",
+    prompt="cubist painting, fragmented geometric planes, multiple viewpoints, ochre and umber palette, cubiststyle",
     negative_prompt="photorealistic, blurry, smooth gradients, watermark",
     image=photo,                    # img2img init
     control_image=depth_map,        # ControlNet conditioning
-    strength=0.65,                  # how much to transform
+    strength=0.8,                  # how much to transform
     num_inference_steps=30,
-    guidance_scale=7.5,
-    controlnet_conditioning_scale=0.7,  # structure lock strength
-    cross_attention_kwargs={"scale": 0.8},  # LoRA intensity
+    guidance_scale=5.5,
+    controlnet_conditioning_scale=0.75,  # structure lock strength
+    cross_attention_kwargs={"scale": 1.5},  # LoRA intensity
 ).images[0]
 result.save("cubist_output.png")

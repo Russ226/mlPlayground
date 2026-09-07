@@ -1,2 +1,0 @@
-C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint_best.pt filter=lfs diff=lfs merge=lfs -text
-C:/Users/russ2/Desktop/PdfTokenizer/training/attempt1/gpt_checkpoint.pt filter=lfs diff=lfs merge=lfs -text

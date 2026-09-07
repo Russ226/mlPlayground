@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Caption a directory of images with a vision-language model."
     )
-    parser.add_argument("image_dir", type=Path,
+    parser.add_argument("--image-dir", type=Path,
                         help="Directory containing the images to caption.")
     parser.add_argument("--model", default="Qwen/Qwen2.5-VL-7B-Instruct",
                         help="VLM model id (default: %(default)s).")
