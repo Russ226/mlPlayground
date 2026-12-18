@@ -1,0 +1,40 @@
+courpus storage
+/media/russ/ubik/corpi
+
+create a corpus by scraping the internet for pdfs and epub books of the following authors
+Robert A. Heinlein-
+Isaac Asimov-
+Arthur C. Clarke
+Philip K. Dick-
+Ursula K. Le Guin-
+Terry Pratchett
+Poul Anderson
+Jack Williamson
+
+pipeline
+- gather pdfs into scifi_books each pdf named author_title
+- createjsonl scifi_books
+
+Urls
+https://www.rulit.me/
+https://annas-archive.gl/
+https://randombook.org/
+
+corpus creator
+python scifi_corpus/scifi_corpus_creator.py --library /media/russ/ubik/corpi/scifi_books
+
+- reads <library>/<author>/<title-slug>_RuLit_<site>_<id>.epub|.fb2|.fb2.zip
+- author comes from the folder name, title from the filename
+- output: <library>/scifi_corpus.jsonl and <library>/ingest_report.csv
+- schema matches corpus.jsonl (chunked, 40-400 tokens, prev/next chunk ids)
+- page_start/page_end hold the spine doc (epub) or section (fb2) number
+- drops exact duplicate texts and trailing site/preview notices
+- report status: ok | duplicate | partial (file is only a preview fragment) | no_chunks | error
+
+options
+--out <path>       jsonl location (default <library>/scifi_corpus.jsonl)
+--report <path>   csv location (default <library>/ingest_report.csv)
+--target-tokens 300 --max-tokens 400 --overlap-tokens 40 --min-chunk-tokens 40
+
+tests
+python -m pytest scifi_corpus/test_scifi_corpus_creator.py -q

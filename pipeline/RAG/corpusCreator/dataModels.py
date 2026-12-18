@@ -110,6 +110,10 @@ class RecursiveChunker:
                 cur = self._overlap_seed(cur)
                 cur_tokens = sum(self.token_counter.count(x) for x in cur)
 
+            if cur and self.token_counter.count("\n\n".join(cur + [unit])) > self.max_tokens:
+                out.append("\n\n".join(cur).strip())
+                cur, cur_tokens = [], 0
+
             cur.append(unit)
             cur_tokens += t
 

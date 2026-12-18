@@ -52,7 +52,7 @@ class Recurrent(nn.Module):
         return self.head(out[:, -1])              # prediction from the final state
 
 
-def train(model, x, y, steps=3000):
+def train(model, x, y, steps=30000):
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     for step in range(steps):
         loss = nn.MSELoss()(model(x), y)
